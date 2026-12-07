@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sourcing Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm operations app an importer's MD would open on Monday
+   IDEA a real produce-trading back office: QC sheet, season wall, grower file, recall log, cost sheet
+   PICTURE each screen's working table or grid, with the finding as its title
+   COLOUR white ground, ink, leaf green for action, mango for attention, red for failure
+   TYPE Inter throughout, tabular figures
+   LAYOUT fixed sidebar on desktop, scrolling tab strip on phones; one content column up to 1180px */
+:root{color-scheme:light;--page:#f4f8f5;--bg:#ffffff;--side:#0f3d2e;--deep:#0f3d2e;--ink:#14201a;--mut:#5a6b62;--line:#dfe8e2;--soft:#f3f8f5;--leaf:#0f5a3d;--leafbg:#e5f2eb;--mango:#ff9f1c;--mangobg:#fff2df;--amber:#a45a00;--amberbg:#fff2df;--red:#c43a2c;--redbg:#fcebe8;--ok:#1f8a52;--okbg:#e5f4eb;--vio:#7c5cc4;--shadow:0 1px 2px rgba(15,61,46,.05),0 6px 18px rgba(15,61,46,.06)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-feature-settings:"cv11"}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.12;text-wrap:balance;font-family:Outfit,Inter,sans-serif}
+.kpi b,.bn,.big b,.grade{font-family:Outfit,Inter,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0!important;padding:3px 0!important;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none}.stack td[data-l=""]::before{content:none}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:76px minmax(0,1fr);min-height:100vh}
+#lcFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rail{position:sticky;top:0;height:100vh;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0}
+.rail .mark{width:44px;height:44px;border-radius:13px;background:var(--deep);display:grid;place-items:center;margin-bottom:22px}
+.rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut);text-decoration:none}
+.rail a:not(.mark):hover{background:var(--soft);color:var(--ink)}
+.rail a[aria-current=page]{background:var(--leafbg);color:var(--leaf)}
+.rail .sp{flex:1}
+.mw{min-width:0;display:flex;flex-direction:column}
+.tb{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:16px;padding:14px clamp(16px,3vw,40px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav#nav{display:flex;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav#nav::-webkit-scrollbar{display:none}
+nav#nav a{display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:500;white-space:nowrap;flex:none;font-size:15px}
+nav#nav a svg{flex:none}
+nav#nav a:hover{color:var(--ink);background:var(--bg)}
+nav#nav a[aria-current=page]{background:var(--deep);color:#fff;font-weight:600}
+nav#nav a i{font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:18px;padding:0 6px;border-radius:9px;display:grid;place-items:center}
+nav#nav a i:empty{display:none}
+nav#nav a i.r{background:var(--red);color:#fff}nav#nav a i.a{background:var(--mango);color:#1d1300}
+nav#nav .xs{display:none}
+.tr{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.bellb{position:relative;width:42px;height:42px;display:grid;place-items:center;color:var(--ink);text-decoration:none;border-radius:50%}
+.bellb:hover{background:var(--soft)}
+.bellb em{position:absolute;top:4px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/17px Inter,sans-serif;font-style:normal;text-align:center}
+.me{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:5px 16px 5px 5px;background:var(--bg)}
+.me .av{width:38px;height:38px;border-radius:50%;background:var(--mango);color:#1d1300;display:grid;place-items:center;font:700 14px Outfit,sans-serif;flex:none}
+.me b{display:block;font-size:14px;line-height:1.2}.me span{font-size:12px;color:var(--mut)}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1320px;width:100%}
+@media(max-width:1500px){.me>div{display:none}.me{padding:4px}}
+nav#nav{border-radius:12px;padding:4px;gap:2px}
+nav#nav a{font-size:14px;padding:8px 12px;gap:7px;min-height:40px}
+nav#nav a:focus{outline:none}nav#nav a:focus-visible{box-shadow:0 0 0 2px var(--mango)}
+nav#nav a[aria-current=page]{box-shadow:0 2px 6px rgba(15,61,46,.18)}
+.rail{padding-top:18px}
+.rail a:focus{outline:none}.rail a:focus-visible{box-shadow:0 0 0 2px var(--mango)}
+@media(max-width:1500px){.me{border:0;padding:0;background:none}}
+@media(min-width:761px) and (max-width:1280px){nav#nav a:not([aria-current=page]) span{display:none}nav#nav a{padding:8px 11px}}
+.ls{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.ls i{width:8px;height:8px;border-radius:50%;background:#9aa9a0}
+.ls.live i{background:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.ls.ro i{background:var(--mango)}.ls.wait i{background:var(--mango);animation:lp 1.2s ease-in-out infinite}
+@keyframes lp{50%{opacity:.3}}
+@media(max-width:760px){.ls b{display:none}.ls{padding:8px}}
+#liveNote{margin-bottom:18px}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.rail{display:none}.tb{padding:10px 12px;gap:8px}nav#nav .xs{display:flex}nav#nav a span{display:none}nav#nav a[aria-current=page] span{display:inline}.me{display:none}}
+</style>
+<div class="app">
+<nav class="rail" aria-label="Tools">
+ <a href="#overview" class="mark" title="Sourcing Desk" aria-label="Sourcing Desk home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9f1c" stroke-width="2" stroke-linecap="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></a>
+ <a href="#audit" title="Audit trail" aria-label="Audit trail"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></a><a href="#rules" title="Rules and sources" aria-label="Rules and sources"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg></a>
+ <span class="sp"></span>
+</nav>
+<div class="mw">
+<header class="tb">
+ <nav id="nav" aria-label="Main"><a href="#overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span><i id="b-overview"></i></a><a href="#qc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 13l2 2 4-4"/></svg><span>Arrival QC</span><i id="b-qc"></i></a><a href="#suppliers"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.5-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/></svg><span>Growers</span><i id="b-suppliers"></i></a><a href="#continuity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Supply calendar</span><i id="b-continuity"></i></a><a href="#trace"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 010 6H9a3 3 0 000 6h6.5"/></svg><span>Traceability</span><i id="b-trace"></i></a><a href="#landed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6.5A7 7 0 1017 17.5"/><path d="M4 10.5h9M4 13.5h9"/></svg><span>Landed cost</span><i id="b-landed"></i></a><a href="#audit" class="xs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Audit trail</span></a><a href="#rules" class="xs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span>Rules and sources</span></a></nav>
+ <div class="tr"><span class="ls local" id="live" title="Sample data stored in this browser"><i></i><b>Sample</b></span><a class="bellb" href="#overview" aria-label="High-priority actions"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><em id="bell" hidden></em></a>
+ <div class="me"><span class="av">RJ</span><div><b>Ranjit Jadhav</b><span>Prototype for Global Fresh Exotics</span></div></div></div>
+</header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.ph{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.ph h1{font-size:clamp(24px,3vw,30px);font-weight:650}
+.ph p{margin:6px 0 0;color:var(--mut);max-width:72ch}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--amberbg);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:20px}
+.note b{white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:24px;box-shadow:var(--shadow)}
+.kpi{background:var(--bg);padding:14px 16px;text-decoration:none;color:inherit;display:block}
+a.kpi:hover{background:var(--soft)}
+.kpi b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.r b{color:var(--red)}.kpi.a b{color:var(--amber)}.kpi.g b{color:var(--ok)}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg);box-shadow:var(--shadow)}
+.card h2{font-size:17px;font-weight:600;margin-bottom:4px}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.wide{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1100px){.two,.wide{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;color:var(--mut);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover td{background:var(--soft)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pA{background:var(--okbg);color:var(--ok)}.pC{background:var(--amberbg);color:var(--amber)}.pR{background:var(--redbg);color:var(--red)}.pN{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{background:var(--soft)}
+.btn.p{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.p:hover{filter:brightness(1.08)}
+.lnk{background:none;border:0;color:var(--leaf);font-weight:600;cursor:pointer;padding:0;font-size:inherit;min-height:28px}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:18px;line-height:1;min-width:32px;min-height:32px;border-radius:6px}.x:hover{color:var(--red);background:var(--redbg)}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.in{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:40px;font-size:16px}
+input.in,select.in{height:44px;line-height:normal;padding:0 12px;border-radius:10px;font-size:15px;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+select.in{appearance:none;-webkit-appearance:none;-moz-appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a6b62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px;padding-right:38px;cursor:pointer;text-overflow:ellipsis}
+select.in:hover,input.in:hover{border-color:#c6d4cb}
+select.in::-ms-expand{display:none}
+input[type=date].in{padding-right:10px}
+#qcForm .fg{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){#qcForm .fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qfoot{display:flex;gap:12px;align-items:stretch;margin-top:16px;flex-wrap:wrap}.qfoot .verd{flex:1 1 320px;margin-top:0}.qfoot .btn{min-height:46px;padding:0 22px;align-self:flex-start}
+.in:focus{border-color:var(--leaf);outline:none;box-shadow:0 0 0 3px rgba(15,90,61,.12)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px 14px;align-items:end}
+.fg>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.fg .grp{display:block}
+label.f{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row>div{display:flex;flex-direction:column;justify-content:flex-end}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.mt{margin-top:16px}.mt2{margin-top:24px}
+details.d{border:1px solid var(--line);border-radius:16px;margin-top:20px;background:var(--bg);box-shadow:var(--shadow)}
+details.d>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style-position:inside}
+details.d>div{padding:0 16px 16px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 10px 8px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;pointer-events:auto}
+#toastU{background:var(--mango);color:#1d1300;border:0;border-radius:7px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:32px}
+</style>
+<main>
+<style>
+.top{display:flex;justify-content:flex-end;gap:8px;margin:-8px 0 10px}@media(max-width:960px){.top{display:none}}
+.ib{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:var(--bg);border:1px solid var(--line);text-decoration:none}
+.ib:hover{color:var(--ink)}
+.ib em{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/17px Inter,sans-serif;font-style:normal;text-align:center}
+.av{background:var(--mango);color:#1d1300;font-weight:700;font-size:13px;border:0}
+</style>
+
+
+<style>
+.steps{display:flex;flex-direction:row;gap:4px;background:var(--deep);border-radius:999px;padding:5px;width:max-content;max-width:100%;overflow-x:auto;margin:0 auto 22px}
+.steps a{display:flex;align-items:center;gap:8px;color:#cfe3d7;text-decoration:none;padding:9px 18px;border-radius:999px;font-weight:500;white-space:nowrap;font-size:15px}
+.steps a:hover{color:#fff;background:rgba(255,255,255,.08)}.steps a.on:hover{background:var(--mango)}
+.steps a.on{background:var(--mango);color:#1d1300;font-weight:600;box-shadow:0 4px 14px rgba(255,159,28,.35)}
+.steps a.on b{background:rgba(0,0,0,.12)}.steps b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.14);font-size:12px}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:1150px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.bento{grid-template-columns:minmax(0,1fr)}}
+.bc{display:flex;flex-direction:column}
+.bc h2{font-size:16px}.bc .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.bc .ico{width:42px;height:42px;border-radius:12px;background:var(--leafbg);color:var(--leaf);display:grid;place-items:center;flex:none}
+.bc .more{margin-top:auto;padding-top:14px;font-size:13px;font-weight:600;color:var(--leaf);text-decoration:none}
+.bc .more:hover{text-decoration:underline}
+.bn{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:12px;line-height:1.1}
+.dl{font-size:13px;font-weight:600;margin-top:4px}.dl.up{color:var(--ok)}.dl.dn{color:var(--red)}.dl span{color:var(--mut);font-weight:400}
+.split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.split small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.split b{font-size:15px;font-variant-numeric:tabular-nums}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:13px;padding:7px 0}
+.li+.li{border-top:1px solid var(--line)}
+.li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.li .m{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc{display:inline-grid;place-items:center;width:26px;height:20px;border-radius:5px;background:var(--soft);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--mut);margin-right:8px;vertical-align:1px}
+.dn2{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:14px;align-items:center;margin-top:12px}
+.lg{font-size:13px}.lg div{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 0}
+.lg i{width:9px;height:9px;border-radius:50%}.lg span{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}.lg em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right;min-width:30px;font-weight:600}
+.lg .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:600}
+.pbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:14px 0;box-shadow:inset 0 0 0 1px var(--line)}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),#2e9e5b);border-radius:4px}
+.span3{grid-column:1/-1}
+</style>
+<style>
+.oh{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding-bottom:22px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.oh h1{font-size:clamp(26px,3vw,34px);font-weight:700}
+.oh p{margin:6px 0 0;color:var(--mut)}
+.fs{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 5px 5px 16px;background:var(--bg);flex:1 1 360px;max-width:560px;box-shadow:var(--shadow)}
+.fs svg{flex:none;color:var(--mut)}
+.fs input{flex:1;border:0;outline:0;background:none;min-width:0;font-size:16px;height:40px}
+.fs button{border:0;border-radius:999px;background:var(--deep);color:#fff;font-weight:600;padding:0 18px;height:40px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:20px}
+@media(max-width:1100px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.k4{grid-template-columns:minmax(0,1fr)}}
+.kc{position:relative;border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--bg);box-shadow:var(--shadow);text-decoration:none;color:inherit;min-height:150px;display:flex;flex-direction:column}
+.kc:hover{border-color:color-mix(in srgb,var(--leaf) 40%,var(--line))}
+.kc .t{font-size:15px;color:var(--mut);padding-right:48px}
+.kc .v{font:700 40px/1 Outfit,sans-serif;letter-spacing:-.02em;margin:auto 0 8px;padding-top:18px;font-variant-numeric:tabular-nums}
+.kc .s{font-size:14px;color:var(--mut)}
+.kc .ki{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center}
+.kc.hi{background:linear-gradient(135deg,#0f3d2e,#14634a);border-color:transparent;color:#fff}
+.kc.hi .t,.kc.hi .s{color:#cfe6da}
+.kc.hi .ki{background:rgba(255,255,255,.14);color:#fff}
+.kc .spk{position:absolute;right:20px;bottom:44px;width:42%;height:44px}
+.m2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;margin-bottom:18px;align-items:stretch}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
+@media(max-width:1100px){.m2{grid-template-columns:minmax(0,1fr)}.m3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.m3{grid-template-columns:minmax(0,1fr)}}
+.ch{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.ch h2{font-size:22px}
+.row>.seg,.seg{display:inline-flex;flex-direction:row;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--soft)}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;color:var(--mut);font-weight:500;font-size:14px;min-height:32px}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chartbox{position:relative;height:330px;margin-top:22px}
+.lgq{gap:22px;font-size:14px}.lgq i{width:13px;height:13px;border-radius:3px}
+.hb{display:grid;grid-template-columns:96px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px;padding:7px 0}
+.hb>div{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.hb>div i{display:block;height:100%;border-radius:5px;background:#8cc59e}.hb:first-of-type>div i{background:#2f7d4f}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb b{text-align:right;font-variant-numeric:tabular-nums}.chartbox svg{position:absolute;inset:0;width:100%;height:100%}
+.ns{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:18px;max-height:420px;overflow:auto}
+.ns a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;text-decoration:none;color:inherit;align-items:start}
+.ns .ni{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.ns b{display:block;font-weight:600;font-size:15px;line-height:1.35}
+.ns span{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin-top:2px}
+.ns a:hover b{color:var(--leaf)}
+</style>
+<section id="v-overview" class="view">
+ <div class="note" id="liveNote" hidden></div>
+ <div class="oh"><div><h1 id="ovTitle">This week</h1><p>Open actions, QC results and stock for the last 30 days.</p></div><span class="pill pN" title="All growers, lots and figures are sample data">Sample data</span></div>
+ <div class="bento">
+  <div class="card bc" id="oc-cert"></div>
+  <div class="card bc" id="oc-recv"></div>
+  <div class="card bc" id="oc-claims"></div>
+  <div class="card bc" id="oc-qc"></div>
+  <div class="card bc" id="oc-stock"></div>
+  <div class="card bc" id="oc-origin"></div>
+  <div class="card bc span3" id="oc-recent"></div>
+  <div class="card bc span3"><div class="hd"><div><h2>Action list</h2><p class="sub">Sorted by priority.</p></div></div><div id="ovActs" class="mt"></div></div>
+ </div>
+</section>
+
+<style>
+.verd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--soft);margin-top:14px;font-size:14px}
+.verd ul{margin:0;padding-left:18px;flex-basis:100%}
+</style>
+<section id="v-qc" class="view">
+ <div class="ph"><div><h1 id="qcTitle">Arrival QC</h1><p>Goods-in inspections. Tolerances follow UNECE Class I; reject limits are set on the Rules page.</p></div><button class="btn" data-copy="qc">Copy log for Excel</button></div>
+ <div class="kpis" id="qcKpis"></div>
+  <form class="card" id="qcForm" autocomplete="off">
+   <h2>New inspection</h2><p class="sub">Result is calculated from the product spec and rules.</p>
+   <div class="fg mt">
+    <div><label class="f" for="q-d">Arrival date</label><input class="in" type="date" id="q-d" required></div>
+    <div><label class="f" for="q-sup">Grower</label><select class="in" id="q-sup"></select></div>
+    <div><label class="f" for="q-p">Product</label><select class="in" id="q-p"></select></div>
+    <div><label class="f" for="q-po">PO / container</label><input class="in" id="q-po" maxlength="24" placeholder="Auto"></div>
+    <div><label class="f" for="q-bx">Boxes</label><input class="in" type="number" id="q-bx" min="1" value="240"></div>
+    <div><label class="f" for="q-v">Value per box (€)</label><input class="in" type="number" step="0.01" id="q-v" min="0" value="7"></div>
+    <div><label class="f" for="q-t">Pulp temp (°C)</label><input class="in" type="number" step="0.1" id="q-t"></div>
+    <div><label class="f" for="q-lg">Logger</label><select class="in" id="q-lg"><option value="ok">In range</option><option value="exc">Excursion recorded</option><option value="none">No logger</option></select></div>
+    <div><label class="f" for="q-m" id="q-ml">Maturity</label><input class="in" type="number" step="0.1" id="q-m"></div>
+    <div><label class="f" for="q-oc">Out of class (%)</label><input class="in" type="number" step="0.5" id="q-oc" min="0" max="100"></div>
+    <div><label class="f" for="q-dc">Decay (%)</label><input class="in" type="number" step="0.5" id="q-dc" min="0" max="100"></div>
+   </div>
+   <div class="qfoot"><div class="verd" id="qcLive"></div><button class="btn p">Save inspection</button></div>
+  </form>
+  <div class="card mt"><div class="row" style="justify-content:space-between"><h2>Inspection log</h2><div style="width:190px"><select class="in" id="qf" aria-label="Filter by grower"></select></div></div>
+   <div class="scroll mt"><table class="stack" id="qcLog"></table></div></div>
+</section>
+
+<style>
+.weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin-top:12px}
+.weights label{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.weights output{color:var(--mut);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--leaf);height:28px}
+.bar{display:flex;align-items:center;gap:8px;min-width:110px}
+.bar div{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.bar i{display:block;height:100%;border-radius:4px}
+.grade{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;font-weight:700;font-size:14px}
+.gA{background:var(--okbg);color:var(--ok)}.gB{background:var(--amberbg);color:var(--amber)}.gC{background:var(--redbg);color:var(--red)}
+.cert{font-size:13px;white-space:nowrap}.cert.w{color:var(--amber);font-weight:600}.cert.b{color:var(--red);font-weight:600}
+</style>
+<section id="v-suppliers" class="view">
+ <div class="ph"><div><h1 id="supTitle">Growers</h1><p>Scores combine QC results, claims, delivery, residue tests, certificates and country risk.</p></div><button class="btn" data-copy="sup">Copy for Excel</button></div>
+ <div class="card"><h2>Score weighting</h2><p class="sub">Grade A from 80, B from 55, C below.</p><div class="weights" id="weights"></div></div>
+ <div class="card mt"><div class="scroll"><table class="stack" id="supTable"></table></div></div>
+ <details class="d" id="supEdit"><summary id="supEditSum">Add or edit a grower</summary><div>
+  <form class="fg" id="supForm" autocomplete="off">
+   <div><label class="f" for="s-id">Grower code</label><input class="in" id="s-id" required maxlength="12"></div>
+   <div><label class="f" for="s-c">Country</label><input class="in" id="s-c" required maxlength="30"></div>
+   <div><label class="f" for="s-p">Products</label><input class="in" id="s-p" maxlength="60"></div>
+   <div><label class="f" for="s-ot">OTIF (%)</label><input class="in" type="number" id="s-ot" min="0" max="100" value="90"></div>
+   <div><label class="f" for="s-mt">Residue tests (12 mo)</label><input class="in" type="number" id="s-mt" min="0" value="4"></div>
+   <div><label class="f" for="s-mf">Over EU MRL</label><input class="in" type="number" id="s-mf" min="0" value="0"></div>
+   <div><label class="f" for="s-r">Country risk</label><select class="in" id="s-r"><option>Low</option><option>Medium</option><option>High</option></select></div>
+   <div style="grid-column:1/-1"><label class="f" for="s-ce">Certificates: name and expiry (YYYY-MM-DD), one per line</label><textarea class="in" id="s-ce" rows="3" placeholder="GlobalG.A.P. IFA 2027-05-31"></textarea></div>
+   <div class="row" style="grid-column:1/-1"><button class="btn p">Save grower</button><button type="button" class="btn" id="s-new">Clear form</button><button type="button" class="btn" id="s-del" style="color:var(--red)">Delete grower</button></div>
+  </form></div></details>
+</section>
+
+<style>
+.cal{display:grid;grid-template-columns:minmax(110px,150px) repeat(12,minmax(24px,1fr));gap:3px;min-width:430px}
+.cal .h{font-size:12px;color:var(--mut);text-align:center;padding-bottom:2px}
+.cal .p{font-weight:500;font-size:14px;background:none;border:0;text-align:left;padding:4px 8px;border-radius:6px;cursor:pointer;min-height:36px}
+.cal .p:hover,.cal .p.sel{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.cal .c{border-radius:5px;min-height:36px;display:grid;place-items:center;font-size:12px;font-weight:600}
+.c0{background:var(--redbg);color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.c1{background:var(--amberbg);color:var(--amber)}.c2{background:var(--okbg);color:var(--ok)}
+.lane{display:grid;grid-template-columns:minmax(90px,120px) repeat(12,minmax(0,1fr)) 32px;gap:2px;align-items:center;margin-top:6px}
+.lane .seg{height:18px;background:var(--soft);border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}.lane .seg.on{background:var(--leaf);box-shadow:none}
+.lane.off .seg.on{background:repeating-linear-gradient(45deg,var(--red) 0 3px,transparent 3px 7px)}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:5px 8px;font-size:13px;cursor:pointer;min-height:34px;text-align:left}
+.lane.off .chip{text-decoration:line-through;color:var(--red)}
+.notes{margin:12px 0 0;padding-left:18px;font-size:14px}.notes li{margin:4px 0}
+</style>
+<section id="v-continuity" class="view">
+ <div class="ph"><div><h1 id="contTitle">Supply calendar</h1><p>Origins available per product, next 12 months. Seasons are approximate main export windows.</p></div></div>
+ <div class="kpis" id="contKpis"></div>
+ <div class="wide">
+  <div class="card"><div class="scroll"><div class="cal" id="cal"></div></div>
+   <div class="legend"><span><i class="c2"></i>Two or more origins</span><span><i class="c1"></i>Single origin</span><span><i class="c0"></i>No origin</span></div>
+   <form class="row mt" id="addProd"><div style="flex:1 1 200px"><label class="f" for="np">Add a product</label><input class="in" id="np" placeholder="e.g. Mangosteen" maxlength="40"></div><button class="btn">Add product</button></form></div>
+  <div class="card" id="lanes"></div>
+ </div>
+</section>
+
+<style>
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}
+.chain>div{padding:12px;font-size:13px;border-left:1px solid var(--line)}.chain>div:first-child{border-left:0}
+.chain small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.chain b{display:block;font-size:15px;margin:2px 0}
+@media(max-width:760px){.chain{grid-template-columns:minmax(0,1fr)}.chain>div{border-left:0;border-top:1px solid var(--line)}.chain>div:first-child{border-top:0}}
+.mb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin:8px 0}
+.mb i{display:block;height:100%}
+.lots{list-style:none;margin:10px 0 0;padding:0;max-height:560px;overflow:auto}
+.lots button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 8px;cursor:pointer;min-height:44px;font-size:13px}
+.lots button:hover,.lots button.sel{background:var(--soft)}
+.lots b{font-size:14px;font-variant-numeric:tabular-nums}
+.recall{border:1px solid var(--red);border-radius:12px;padding:18px;margin-top:20px}
+.recall h2{color:var(--red)}
+#rcText{min-height:170px;font-size:14px;line-height:1.5}
+</style>
+<section id="v-trace" class="view">
+ <div class="ph"><div><h1 id="trTitle">Traceability</h1><p>One step back, one step forward per lot (Regulation 178/2002, Art. 18), with mass balance. BRCGS requires a traceability test at least once a year.</p></div></div>
+ <div class="kpis" id="trKpis"></div>
+ <div class="two" style="grid-template-columns:minmax(0,.75fr) minmax(0,2fr)">
+  <div class="card"><label class="f" for="trQ">Find by lot, PO, grower, product or customer</label><input class="in" id="trQ" placeholder="e.g. KE-04 or avocado" autocomplete="off"><ul class="lots" id="trList"></ul></div>
+  <div id="trLot"></div>
+ </div>
+ <div id="trRecall"></div>
+</section>
+
+<style>
+.res{position:sticky;top:20px}
+.big{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end}
+.big b{display:block;font-size:clamp(30px,4vw,40px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.big span{font-size:13px;color:var(--mut)}
+.sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:18px 0 10px;background:var(--soft)}
+.sbar i{display:block;height:100%}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 18px;font-size:13px}
+.keys div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.dn{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--soft)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.presets button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13px;font-weight:600}
+.presets button.sel{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.fig{position:relative;height:170px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.grp{font-size:12px;font-weight:700;color:var(--mut);grid-column:1/-1;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.grp:first-child{margin-top:0;padding-top:0;border-top:0}
+</style>
+<section id="v-landed" class="view">
+ <div class="ph"><div><h1 id="lcTitle">Landed cost</h1><p>Cost per sellable box delivered to the Dublin DC. Prices and freight rates are illustrative.</p></div><button class="btn" data-copy="sc">Copy scenarios for Excel</button></div>
+ <div class="presets" id="presets"></div>
+ <div class="two">
+  <form class="card" id="lcForm" autocomplete="off"><div class="fg" id="lcFields"></div></form>
+  <div class="card res">
+   <div class="big"><div><span>Margin per box</span><b id="mBox">€0</b></div><div><span>Gross margin</span><b id="mPct">0%</b></div><div><span>Landed per sellable box</span><b id="mLand">€0</b></div></div>
+   <div class="sbar" id="sbar"></div>
+   <div class="keys" id="keys"></div>
+   <div class="dn" id="dutyNote"></div>
+   <div class="fig"><svg id="sens" aria-label="Gross margin as shrink rises"></svg></div>
+   <p class="sub" id="beText"></p>
+   <div class="row mt"><input class="in" id="scName" placeholder="Scenario name" maxlength="40" style="flex:1 1 160px;width:auto"><button type="button" class="btn p" id="scSave">Save scenario</button></div>
+  </div>
+ </div>
+ <div class="card mt2"><h2>Saved scenarios</h2><div class="scroll mt"><table class="stack" id="scT"></table></div></div>
+</section>
+
+<style>
+.rules td input{width:5.5em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:34px;text-align:right;font-size:14px}
+.src{font-size:14px}.src li{margin:6px 0}
+</style>
+<section id="v-audit" class="view">
+ <div class="ph"><div><h1 id="auTitle">Audit trail</h1><p>All inspections, dispatches, recalls and changes to growers and rules, with user and time.</p></div><button class="btn" data-copy="log">Copy for Excel</button></div>
+ <div class="card"><div class="row"><div style="flex:1 1 220px"><label class="f" for="auQ">Search</label><input class="in" id="auQ" placeholder="Lot, grower, product or action" autocomplete="off"></div><div style="flex:0 1 200px"><label class="f" for="auA">Area</label><select class="in" id="auA"><option value="">All areas</option><option>Arrival QC</option><option>Traceability</option><option>Growers</option><option>Supply calendar</option><option>Landed cost</option><option>Rules</option><option>Data</option></select></div></div>
+ <div class="scroll mt"><table class="stack" id="auT"></table></div><p class="sub mt" id="auN"></p></div>
+</section>
+<section id="v-rules" class="view">
+ <div class="ph"><div><h1>Rules and sources</h1><p>Decision rules, product specs and reference sources.</p></div></div>
+ <div class="two">
+  <div class="card"><h2>GFE decision rules</h2><p class="sub">Internal rules. Align with grower contracts and customer specs.</p>
+   <div class="fg mt" id="ruleF"></div></div>
+  <div class="card"><h2>Fixed references</h2><ul class="src">
+   <li><b>Quality tolerance:</b> UNECE standard layout, Class I. Up to 10% of produce may miss Class I but meet Class II; within that, no more than 2% may be affected by decay.</li>
+   <li><b>Traceability:</b> Regulation (EC) 178/2002, Article 18: one step back, one step forward.</li>
+   <li><b>Traceability test:</b> BRCGS Food Safety Issue 9, clause 3.9: at least once a year, achievable within 4 hours, with quantities reconciled.</li>
+   <li><b>Residues:</b> Regulation (EC) 396/2005 sets EU maximum residue levels.</li>
+   <li><b>Recalls in Ireland:</b> a real recall is notified to the Food Safety Authority of Ireland (FSAI).</li>
+   <li><b>Duty:</b> EU Combined Nomenclature rates shown on the Landed cost page; preferences need valid proof of origin. Confirm every rate in TARIC before booking.</li>
+  </ul></div>
+ </div>
+ <div class="card mt"><h2>Product specs</h2><p class="sub">Carriage temperatures and maturity minimums. UNECE: from the UNECE standard. Programme: commercial spec agreed with the grower.</p>
+  <div class="scroll mt"><table class="rules" id="specT"></table></div></div>
+ <details class="d"><summary>Back up, move or reset the data</summary><div>
+  <p class="sub">When the desk is live, data is shared through its database. Otherwise it is kept in this browser. Copy it to back up or move it.</p>
+  <textarea class="in mt" id="io" rows="4" placeholder="Paste saved data here" style="font:13px/1.4 ui-monospace,monospace"></textarea>
+  <div class="row mt"><button type="button" class="btn" id="ioCopy">Copy data</button><button type="button" class="btn" id="ioLoad">Load pasted data</button><button type="button" class="btn" id="ioReset">Reset to sample data</button></div>
+ </div></details>
+</section>
+</main>
+<footer style="padding:0 clamp(16px,3vw,40px) 30px;font-size:12px;color:var(--mut)">Independent prototype by Ranjit Jadhav. Not affiliated with Global Fresh Exotics. All data is sample data.</footer>
+</div>
+</div>
+<div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastU" hidden>Undo</button></div>
+
+<script>
+{
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const T0=new Date(),TODAY=new Date(T0.getFullYear(),T0.getMonth(),T0.getDate());
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return iso(d)};
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const daysTo=s=>Math.round((parseD(s)-TODAY)/864e5);
+const fmtD=s=>{const d=parseD(s);return `${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}`};
+const eur=x=>isFinite(x)?(x<0?'−€':'€')+Math.abs(x).toFixed(2):'–';
+const eur0=x=>'€'+Math.round(x).toLocaleString('en-IE');
+const rng=(a,b)=>{const o=[];for(let i=a;;i=(i+1)%12){o.push(i);if(i===b)break}return o};
+let undoSnap=null;
+const toast=(m,snap)=>{const t=$('toast');$('toastT').textContent=m;undoSnap=snap||null;$('toastU').hidden=!snap;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove('on');undoSnap=null},snap?6000:2400)};
+const kpis=(id,arr)=>{$(id).innerHTML=arr.map(([b,l,c,h])=>h?`<a class="kpi ${c||''}" href="${h}"><b>${b}</b><span>${l}</span></a>`:`<div class="kpi ${c||''}"><b>${b}</b><span>${l}</span></div>`).join('')};
+
+/* ---------- reference data (EU Combined Nomenclature, third-country rates) ---------- */
+const HS={'Mango':['0804 50 00',0],'Avocado (Hass)':['0804 40 00',4],'Passion fruit':['0810 90 20',0],'Lime (Tahiti)':['0805 50 90',12.8],'Pineapple MD2':['0804 30 00',5.8],'Lychee':['0810 90 20',0],'Pomegranate':['0810 90 75',8.8],'Physalis':['0810 90 75',8.8],'Dragon fruit':['0810 90 20',0],'Okra':['0709 99 90',12.8]};
+const PREF={Peru:'EU–Colombia–Peru–Ecuador trade agreement',Colombia:'EU–Colombia–Peru–Ecuador trade agreement',Ecuador:'EU–Colombia–Peru–Ecuador trade agreement','Costa Rica':'EU–Central America association agreement',Panama:'EU–Central America association agreement',Kenya:'EU–Kenya economic partnership agreement',Madagascar:'Eastern and Southern Africa EPA',Zimbabwe:'Eastern and Southern Africa EPA','South Africa':'EU–SADC EPA','Ivory Coast':'EU–Côte d\'Ivoire EPA',Ghana:'EU–Ghana EPA',Senegal:'Everything But Arms (least developed country)',Chile:'EU–Chile agreement',Mexico:'EU–Mexico agreement',Israel:'EU–Israel association agreement',Morocco:'EU–Morocco association agreement',Jordan:'EU–Jordan association agreement',Vietnam:'EU–Vietnam free trade agreement'};
+const MERCOSUR=['Brazil','Argentina','Uruguay','Paraguay'];
+const EU=['Spain','Portugal','Italy','Netherlands','France','Greece','Cyprus'];
+
+function lotCode(r){const d=parseD(r.d);return `L${String(d.getFullYear()).slice(2)}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${r.sup}-${String(r.id).padStart(3,'0')}`}
+function seed(){
+ const S=[['Mango',[['Peru',11,2],['Brazil',8,11],['Israel',7,9],['Spain',7,10],['Senegal',5,7],['Ivory Coast',3,5],['India',3,5]]],
+ ['Avocado (Hass)',[['Peru',3,8],['Chile',8,1],['Spain',10,3],['Kenya',2,8],['Colombia',9,3]]],
+ ['Passion fruit',[['Colombia',0,11],['Kenya',0,11],['Zimbabwe',2,6]]],
+ ['Lime (Tahiti)',[['Brazil',0,11],['Mexico',0,11]]],
+ ['Pineapple MD2',[['Costa Rica',0,11]]],
+ ['Lychee',[['Madagascar',10,0],['South Africa',11,1],['Thailand',4,6],['Israel',6,7]]],
+ ['Pomegranate',[['India',0,5],['Peru',2,5],['Spain',8,0],['Turkey',9,0]]],
+ ['Physalis',[['Colombia',0,11]]],
+ ['Dragon fruit',[['Vietnam',0,11],['Ecuador',0,11]]],
+ ['Okra',[['Kenya',0,11],['India',0,11],['Jordan',4,9]]]];
+ // [tmin,tmax, maturity label, min, source]
+ const SP={'Mango':[10,13,'Brix',7,'Programme'],'Avocado (Hass)':[5,7,'Dry matter %',21,'UNECE'],'Passion fruit':[7,10,'Brix',14,'Programme'],'Lime (Tahiti)':[9,12,'Juice %',42,'UNECE'],'Pineapple MD2':[7,10,'Brix',12,'UNECE'],'Lychee':[1,3,'Brix',16,'Programme'],'Pomegranate':[5,7,'Brix',14,'Programme'],'Physalis':[2,6,'Brix',14,'Programme'],'Dragon fruit':[6,10,'Brix',11,'Programme'],'Okra':[7,10,'',0,'']};
+ const products=S.map(([n,o])=>{const s=SP[n];return {n,spec:{tmin:s[0],tmax:s[1],ml:s[2],mmin:s[3],src:s[4]},o:o.map(([c,a,b])=>({c,a,b,off:false}))}});
+ const suppliers=[
+  {id:'PE-01',c:'Peru',p:'Mango, avocado',ot:95,mt:6,mf:0,risk:'Low',certs:[['GlobalG.A.P. IFA',240],['GRASP add-on',240],['SMETA audit',300]]},
+  {id:'BR-02',c:'Brazil',p:'Mango, lime',ot:88,mt:5,mf:0,risk:'Medium',certs:[['GlobalG.A.P. IFA',45],['GRASP add-on',45],['SMETA audit',190]]},
+  {id:'CO-03',c:'Colombia',p:'Passion fruit, physalis',ot:92,mt:6,mf:0,risk:'Medium',certs:[['GlobalG.A.P. IFA',160],['GRASP add-on',160],['Rainforest Alliance',120]]},
+  {id:'KE-04',c:'Kenya',p:'Avocado, okra',ot:84,mt:4,mf:1,risk:'Medium',certs:[['GlobalG.A.P. IFA',-12],['GRASP add-on',-12],['SMETA audit',80]]},
+  {id:'CR-05',c:'Costa Rica',p:'Pineapple MD2',ot:97,mt:8,mf:0,risk:'Low',certs:[['GlobalG.A.P. IFA',310],['Rainforest Alliance',200],['SMETA audit',150]]},
+  {id:'MG-06',c:'Madagascar',p:'Lychee',ot:81,mt:3,mf:0,risk:'High',certs:[['GlobalG.A.P. IFA',95],['SMETA audit',30]]},
+  {id:'ES-07',c:'Spain',p:'Avocado, pomegranate',ot:94,mt:6,mf:0,risk:'Low',certs:[['GlobalG.A.P. IFA',200],['BRCGS packhouse',130]]},
+  {id:'VN-08',c:'Vietnam',p:'Dragon fruit',ot:86,mt:4,mf:0,risk:'Medium',certs:[['GlobalG.A.P. IFA',70],['SMETA audit',-5]]}
+ ].map(s=>({...s,certs:s.certs.map(([n,d])=>({n,exp:addD(d)}))}));
+ // sup, product, days ago, boxes, €/box, pulp °C, logger, maturity, out of class %, decay %
+ const Q=[['PE-01','Mango',2,240,7,11.8,'ok',8.1,4,0.5],['PE-01','Avocado (Hass)',5,264,8.5,6.1,'ok',23.5,5,0],['BR-02','Lime (Tahiti)',6,300,6,10.5,'ok',46,6,1],['BR-02','Mango',12,240,6.8,12.4,'ok',7.4,13,1.5],['CO-03','Passion fruit',3,150,10,8.4,'ok',15.2,5,1],['CO-03','Physalis',9,200,9,4.1,'ok',15,6,0.5],['KE-04','Avocado (Hass)',4,264,8,7.9,'exc',20.4,9,1.5],['KE-04','Okra',10,180,5,9.2,'ok',0,24,6],['KE-04','Avocado (Hass)',19,264,8,6.4,'ok',22.4,8,2.5],['CR-05','Pineapple MD2',1,288,7.5,8.1,'ok',13.4,3,0],['CR-05','Pineapple MD2',15,288,7.5,8.6,'ok',13,5,0.5],['MG-06','Lychee',7,200,13,6.8,'exc',17,9,4],['MG-06','Lychee',21,200,13,3.4,'ok',16.5,12,1.5],['ES-07','Pomegranate',8,220,8,6.2,'ok',15.5,4,0.5],['VN-08','Dragon fruit',11,160,9,8.5,'ok',12,6,1],['VN-08','Dragon fruit',26,160,9,9.4,'ok',11.8,7,1],['PE-01','Mango',16,240,7,12.1,'ok',7.6,5,1],['CO-03','Passion fruit',17,150,10,8.9,'ok',14.6,7,1.5],['ES-07','Avocado (Hass)',13,220,8.2,6.6,'ok',24,4,0.5],['CR-05','Pineapple MD2',24,288,7.5,8.3,'ok',12.8,4,0]];
+ const qc=Q.map(([sup,p,ago,bx,v,t,lg,m,oc,dc],i)=>{const r={id:i+1,d:addD(-ago),sup,p,po:'PO-'+(4410+i*7),bx,v,t,lg,m,oc,dc};r.lot=lotCode(r);return r});
+ const cust=['Supermarket DC, Dublin','Supermarket DC, Cork','Discounter DC, Kildare','Wholesale market, Dublin','Foodservice, hotel group','Independent grocers, Galway'];
+ return {v:5,log:[],products,suppliers,qc,disp:[],recalls:[],cust,rules:{tol:10,dec:2,rOc:25,rDec:5,tdev:1.5,mat:90,notify:24},w:{q:30,ot:20,cl:15,ce:15,mr:10,rk:10},sc:[]};
+}
+function seedLog(){
+ const L=[];st.qc.forEach((r,i)=>{const v=verdict(r);L.push({t:`${r.d} ${String(8+i%3).padStart(2,'0')}:${String(10+i*7%50).padStart(2,'0')}`,u:'QC team',area:'Arrival QC',a:`Inspected ${r.lot} (${r.p}, ${r.bx} boxes): ${VT[v.k][0]}`,ref:r.lot})});
+ st.disp.forEach(x=>L.push({t:`${x.d} 14:30`,u:'Dispatch',area:'Traceability',a:`Dispatched ${x.bx} boxes of ${x.lot} to ${x.cu}`,ref:x.lot}));
+ st.log=L.sort((a,b)=>b.t.localeCompare(a.t)).slice(0,500)}
+function seedDispatch(){
+ let k=7;const rnd=()=>{k=k*16807%2147483647;return k/2147483647};
+ st.qc.forEach(r=>{const v=verdict(r);if(v.k==='R')return;const ago=-daysTo(r.d);const avail=r.bx-wasteOf(r);
+  let left=Math.round(avail*(ago>12?1:ago>5?.75:.45));const n=1+Math.floor(rnd()*3);
+  for(let j=0;j<n&&left>0;j++){const q=j===n-1?left:Math.round(left*(.4+rnd()*.3));left-=q;st.disp.push({id:'d'+String(st.disp.length+1).padStart(3,'0'),lot:r.lot,cu:st.cust[Math.floor(rnd()*st.cust.length)],bx:q,d:addD(-Math.max(0,ago-1-j))})}});
+}
+let st;const KEY='gfe-sourcing-desk-v5';
+try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){st=null}
+const LIVE={db:null,user:null,mode:'local',uid:null,canW:null,dirty:false,base:{qc:{},disp:{},cfg:'',log:''},names:{}};
+let fresh=false;if(!st||st.v!==5){st=seed();fresh=true}
+const nowStamp=()=>{const d=new Date();return `${iso(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function logA(area,a,ref){const e={t:nowStamp(),u:LIVE.uid?'':'RJ',area,a,ref:ref||''};if(LIVE.uid)e.uid=LIVE.uid;st.log.unshift(e);if(st.log.length>500)st.log.length=500}
+function change(area,msg,fn,undo){const snap=undo?JSON.stringify(st):null;fn();logA(area,msg);save();drawAll();toast(msg,snap)}
+const save=()=>{if(LIVE.mode==='live')pushLive();else if(LIVE.mode==='local'){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}else LIVE.dirty=true};
+
+/* ---------- QC verdict ---------- */
+const VT={A:['Accept','pA'],C:['Claim','pC'],R:['Reject','pR']};
+function verdict(r){
+ const p=st.products.find(x=>x.n===r.p),R=st.rules,why=[];let k='A';
+ const up=x=>{if(x==='R'||(x==='C'&&k==='A'))k=x};
+ if(r.dc>R.rDec){up('R');why.push(`decay ${r.dc}% over GFE reject limit ${R.rDec}%`)}else if(r.dc>R.dec){up('C');why.push(`decay ${r.dc}% over UNECE Class I limit ${R.dec}%`)}
+ if(r.oc>R.rOc){up('R');why.push(`${r.oc}% out of class, over GFE reject limit ${R.rOc}%`)}else if(r.oc>R.tol){up('C');why.push(`${r.oc}% out of class, over Class I tolerance ${R.tol}%`)}
+ if(p){const s=p.spec;
+  if(s.mmin>0&&r.m<s.mmin){if(r.m<s.mmin*R.mat/100){up('R');why.push(`${s.ml} ${r.m}, under ${R.mat}% of the ${s.mmin} minimum`)}else{up('C');why.push(`${s.ml} ${r.m}, minimum ${s.mmin}`)}}
+  const dev=r.t<s.tmin?s.tmin-r.t:r.t>s.tmax?r.t-s.tmax:0;
+  if(dev>R.tdev||r.lg==='exc'){up('C');why.push(r.lg==='exc'?`logger shows a temperature excursion (pulp ${r.t} °C, spec ${s.tmin}–${s.tmax})`:`pulp ${r.t} °C, outside ${s.tmin}–${s.tmax} by ${dev.toFixed(1)} °C; check the logger`)}
+  if(r.lg==='none')why.push('no logger data: claims on temperature are hard to prove');}
+ const val=r.bx*r.v;
+ // Quality claim = share of the lot outside tolerance x invoice value. Temperature or maturity-only claims are agreed case by case.
+ const pct=(r.oc>R.tol?r.oc:0)+(r.dc>R.dec?r.dc:0);
+ const claim=k==='R'?val:k==='C'?val*Math.min(100,pct)/100:0;
+ return {k,why,claim,val,tba:k==='C'&&pct===0};
+}
+function wasteOf(r){return verdict(r).k==='R'?0:Math.round(r.bx*r.dc/100)}
+const inLast=(r,n)=>daysTo(r.d)>=-n;
+
+/* ---------- scoring ---------- */
+function supStats(id){const lots=st.qc.filter(r=>r.sup===id);if(!lots.length)return {n:0,clean:null,cp:0};let c=0,cv=0,tv=0;lots.forEach(r=>{const v=verdict(r);if(v.k==='A')c++;cv+=v.claim;tv+=v.val});return {n:lots.length,clean:c/lots.length*100,cp:tv?cv/tv*100:0}}
+const cl=x=>Math.max(0,Math.min(100,x));
+const certScore=cs=>cs.length?Math.min(...cs.map(c=>{const d=daysTo(c.exp);return d<0?0:d<60?60:100})):0;
+function score(s){const q=supStats(s.id);
+ const v={q:q.clean==null?70:cl(q.clean),ot:cl((s.ot-75)/25*100),cl:cl(100-q.cp*3),ce:certScore(s.certs),mr:s.mt?(s.mf?cl(60-s.mf*30):100):50,rk:{Low:100,Medium:60,High:25}[s.risk]??60};
+ const tw=Object.values(st.w).reduce((a,b)=>a+b,0)||1;
+ return {sc:Object.keys(st.w).reduce((a,k)=>a+v[k]*st.w[k],0)/tw,q}}
+const grade=x=>x>=80?'A':x>=55?'B':'C';
+function certAlerts(){const a=[];st.suppliers.forEach(s=>s.certs.forEach(c=>{const d=daysTo(c.exp);if(d<60)a.push({s,c,d})}));return a.sort((x,y)=>x.d-y.d)}
+
+/* ---------- supply calendar ---------- */
+const MO=Array.from({length:12},(_,i)=>(TODAY.getMonth()+i)%12);
+let sel=Math.max(0,st.products.findIndex(p=>p.n==='Lychee'));
+const months=o=>rng(o.a,o.b);
+const cov=p=>MO.map(m=>p.o.filter(o=>!o.off&&months(o).includes(m)).length);
+function contStats(){let gaps=0,single=0,full=0;const g3=[];st.products.forEach(p=>{const c=cov(p);if(c.every(x=>x>=2))full++;c.forEach((x,i)=>{if(x===0){gaps++;if(i<3)g3.push([p.n,MN[MO[i]]])}else if(x===1)single++})});return {gaps,single,full,g3}}
+function drawCont(){
+ const s=contStats();
+ let h='<div></div>'+MO.map(m=>`<div class="h">${MN[m]}</div>`).join('');
+ st.products.forEach((p,pi)=>{h+=`<button class="p${pi===sel?' sel':''}" data-p="${pi}">${esc(p.n)}</button>`+cov(p).map((x,i)=>`<div class="c ${x===0?'c0':x===1?'c1':'c2'}" title="${esc(p.n)}, ${MN[MO[i]]}: ${x} origin${x===1?'':'s'}">${x}</div>`).join('')});
+ $('cal').innerHTML=h;
+ $('contTitle').textContent=s.g3.length?`${s.g3.length} supply gap${s.g3.length===1?'':'s'} in the next 3 months`:s.gaps?`No gaps for 3 months; ${s.gaps} product-months uncovered later in the year`:'All products covered for 12 months';
+ kpis('contKpis',[[s.g3.length,'Gaps, next 3 months',s.g3.length?'r':'g'],[s.gaps,'Gaps, next 12 months',s.gaps?'r':'g'],[s.single,'Single-origin months',s.single?'a':'g'],[`${s.full} of ${st.products.length}`,'Products with two origins all year','']]);
+ const p=st.products[sel];if(!p){$('lanes').innerHTML='';return}
+ const c=cov(p),gap=c.map((x,i)=>x===0?MN[MO[i]]:null).filter(Boolean),one=c.map((x,i)=>x===1?MN[MO[i]]:null).filter(Boolean);
+ let l=`<h2>${esc(p.n)}</h2><p class="sub">Switch an origin off to test a disruption.</p><div class="lane"><div></div>${MO.map(m=>`<div style="font-size:11px;color:var(--mut);text-align:center">${MN[m][0]}</div>`).join('')}<div></div></div>`;
+ p.o.forEach((o,oi)=>{const ms=months(o);l+=`<div class="lane${o.off?' off':''}"><button class="chip" data-o="${oi}" aria-pressed="${!o.off}">${esc(o.c)}</button>${MO.map(m=>`<div class="seg${ms.includes(m)?' on':''}"></div>`).join('')}<button class="x" data-del="${oi}" aria-label="Remove ${esc(o.c)}">×</button></div>`});
+ const n=[];if(gap.length)n.push(`<b style="color:var(--red)">No origin:</b> ${gap.join(', ')}. Source a new origin or agree a programme.`);if(one.length)n.push(`<b>One origin only:</b> ${one.join(', ')}. No backup if this origin is disrupted.`);if(!n.length)n.push('Two or more origins every month.');
+ const opt=MN.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+ l+=`<ul class="notes">${n.map(x=>`<li>${x}</li>`).join('')}</ul><form class="row mt" id="addO"><div style="flex:1 1 120px"><label class="f" for="ao-c">Add origin</label><input class="in" id="ao-c" required maxlength="30"></div><div style="flex:0 1 92px"><label class="f" for="ao-a">From</label><select class="in" id="ao-a">${opt}</select></div><div style="flex:0 1 92px"><label class="f" for="ao-b">To</label><select class="in" id="ao-b">${opt.replace('value="11"','value="11" selected')}</select></div><button class="btn">Add</button></form>`;
+ $('lanes').innerHTML=l;
+}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){sel=+b.dataset.p;drawCont()}});
+$('lanes').addEventListener('click',e=>{const p=st.products[sel];const b=e.target.closest('[data-o]');if(b){const o=p.o[+b.dataset.o];change('Supply calendar',`${o.off?'Restored':'Simulated loss of'} ${o.c} for ${p.n}`,()=>{o.off=!o.off});return}const d=e.target.closest('[data-del]');if(d){const o=p.o[+d.dataset.del];change('Supply calendar',`Removed ${o.c} from ${p.n}`,()=>p.o.splice(+d.dataset.del,1),true)}});
+$('lanes').addEventListener('submit',e=>{e.preventDefault();const c=$('ao-c').value.trim();if(!c)return;const a=+$('ao-a').value,b=+$('ao-b').value;change('Supply calendar',`Added ${c} to ${st.products[sel].n} (${MN[a]}–${MN[b]})`,()=>st.products[sel].o.push({c,a,b,off:false}))});
+$('addProd').addEventListener('submit',e=>{e.preventDefault();const n=$('np').value.trim();if(!n||st.products.some(p=>p.n===n))return;$('np').value='';change('Supply calendar',`Added product ${n}`,()=>{st.products.push({n,spec:{tmin:5,tmax:10,ml:'Brix',mmin:0,src:'Programme'},o:[]});sel=st.products.length-1})});
+
+/* ---------- QC ---------- */
+let qFilter='';
+function fillSelects(){const ks=$('q-sup').value,kp=$('q-p').value;
+ $('q-sup').innerHTML=st.suppliers.map(s=>`<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.c)}</option>`).join('');
+ $('q-p').innerHTML=st.products.map(p=>`<option>${esc(p.n)}</option>`).join('');
+ $('qf').innerHTML='<option value="">All growers</option>'+st.suppliers.map(s=>`<option value="${esc(s.id)}"${s.id===qFilter?' selected':''}>${esc(s.id)}</option>`).join('');
+ if(st.suppliers.some(s=>s.id===ks))$('q-sup').value=ks;if(st.products.some(p=>p.n===kp))$('q-p').value=kp}
+const clampN=(x,a,b)=>Math.min(b,Math.max(a,x));
+const qcForm=()=>({d:$('q-d').value||iso(TODAY),sup:$('q-sup').value,p:$('q-p').value,po:$('q-po').value.trim(),bx:Math.max(0,Math.round(+$('q-bx').value||0)),v:Math.max(0,+$('q-v').value||0),t:clampN(+$('q-t').value||0,-5,45),lg:$('q-lg').value,m:Math.max(0,+$('q-m').value||0),oc:clampN(+$('q-oc').value||0,0,100),dc:clampN(+$('q-dc').value||0,0,100)});
+function specDefaults(){const p=st.products.find(x=>x.n===$('q-p').value);if(!p)return;const s=p.spec;$('q-ml').textContent=s.ml?`Maturity (${s.ml})`:'Maturity (not measured)';$('q-m').disabled=!s.ml;$('q-t').value=((s.tmin+s.tmax)/2).toFixed(1);$('q-m').value=s.mmin||0;$('q-oc').value=4;$('q-dc').value=0.5;liveQC()}
+function liveQC(){const r=qcForm(),v=verdict(r);const due=new Date(parseD(r.d).getTime()+st.rules.notify*36e5);
+ $('qcLive').innerHTML=`<span class="pill ${VT[v.k][1]}">${VT[v.k][0]}</span>${v.claim?`<b class="num">Estimated claim ${eur0(v.claim)}</b>`:v.tba?'<b>Claim value to agree with the grower</b>':'<span>Within spec and tolerance</span>'}${v.k!=='A'?`<span class="sub" style="margin:0">Notify grower by ${due.getDate()} ${MN[due.getMonth()]} (within ${st.rules.notify} h of arrival)</span>`:''}${v.why.length?`<ul>${v.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}`}
+function drawQC(){
+ const rows=st.qc.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).filter(r=>!qFilter||r.sup===qFilter);
+ $('qcLog').innerHTML='<thead><tr><th>Arrived</th><th>Lot</th><th>Grower</th><th>Product</th><th class="num">Boxes</th><th class="num">Pulp °C</th><th class="num">Out of class</th><th class="num">Decay</th><th>Verdict</th><th class="num">Claim</th><th></th></tr></thead><tbody>'+(rows.length?rows.map(r=>{const v=verdict(r);return `<tr><td data-l="Arrived" class="num" style="text-align:left">${fmtD(r.d)}</td><td data-l="Lot" style="white-space:nowrap"><button class="lnk" data-tr="${esc(r.lot)}" style="font-size:13px">${esc(r.lot)}</button></td><td data-l="Grower">${esc(r.sup)}</td><td data-l="Product">${esc(r.p)}</td><td data-l="Boxes" class="num">${r.bx}</td><td data-l="Pulp °C" class="num">${r.t}${r.lg==='exc'?' <span class="pill pC">logger</span>':''}</td><td data-l="Out of class" class="num">${r.oc}%</td><td data-l="Decay" class="num">${r.dc}%</td><td data-l="Verdict"><span class="pill ${VT[v.k][1]}" title="${esc(v.why.join('; '))}">${VT[v.k][0]}</span></td><td data-l="Claim" class="num">${v.claim?eur0(v.claim):v.tba?'To agree':'–'}</td><td data-l=""><button class="x" data-q="${r.id}" aria-label="Delete inspection">×</button></td></tr>`}).join(''):'<tr><td colspan="11" class="sub">No inspections for this grower.</td></tr>')+'</tbody>';
+ const last=st.qc.filter(r=>inLast(r,30));let c=0,cv=0,rj=0;last.forEach(r=>{const v=verdict(r);if(v.k==='A')c++;if(v.k==='R')rj++;cv+=v.claim});
+ const pct=last.length?c/last.length*100:0;
+ $('qcTitle').textContent=last.length?`${pct.toFixed(0)}% of lots accepted clean in 30 days, ${eur0(cv)} in claims`:'Arrival QC';
+ kpis('qcKpis',[[last.length,'Lots inspected, 30 days',''],[pct.toFixed(0)+'%','Accepted without claim',pct>=85?'g':'a'],[rj,'Rejected',rj?'r':'g'],[eur0(cv),'Claims to raise',cv?'a':'g']]);
+}
+$('qcForm').addEventListener('input',e=>{if(e.target.id==='q-p')specDefaults();else liveQC()});
+$('qcForm').addEventListener('submit',e=>{e.preventDefault();const r=qcForm();if(!r.bx){toast('Enter the number of boxes');return}if(!r.sup){toast('Add a grower first');return}if(r.oc+r.dc>100){toast('Out of class plus decay cannot exceed 100%');return}r.id=Math.max(0,...st.qc.map(x=>x.id))+1;if(!r.po)r.po='PO-'+(5000+r.id);r.lot=lotCode(r);change('Arrival QC',`Inspected ${r.lot} (${r.p}, ${r.bx} boxes): ${VT[verdict(r).k][0]}`,()=>st.qc.push(r))});
+$('qcLog').addEventListener('click',e=>{const tr=e.target.closest('[data-tr]');if(tr){openLot(tr.dataset.tr);return}const b=e.target.closest('[data-q]');if(!b)return;const dl=st.qc.find(r=>r.id===+b.dataset.q);if(!dl)return;change('Arrival QC',`Deleted inspection ${dl.lot} and its dispatches`,()=>{st.qc=st.qc.filter(r=>r.id!==dl.id);st.disp=st.disp.filter(x=>x.lot!==dl.lot)},true)});
+$('qf').addEventListener('change',e=>{qFilter=e.target.value;drawQC()});
+
+/* ---------- growers ---------- */
+const W=[['q','QC clean rate'],['ot','On time in full'],['cl','Claims value'],['ce','Certificates'],['mr','Residue tests'],['rk','Country risk']];
+$('weights').innerHTML=W.map(([k,l])=>`<div><label for="w-${k}">${l} <output id="o-${k}">${st.w[k]}%</output></label><input type="range" id="w-${k}" min="0" max="50" step="5" value="${st.w[k]}" data-k="${k}"></div>`).join('');
+function drawSup(){
+ const rows=st.suppliers.map(s=>({s,...score(s)})).sort((a,b)=>b.sc-a.sc);const col={A:'var(--ok)',B:'var(--amber)',C:'var(--red)'};
+ $('supTable').innerHTML='<thead><tr><th>Grower</th><th>Country</th><th class="num">QC lots</th><th class="num">Clean</th><th class="num">Claims</th><th class="num">OTIF</th><th>Residues</th><th>Certificates and audits</th><th>Score</th><th></th><th></th></tr></thead><tbody>'+rows.map(({s,sc,q})=>{const g=grade(sc);
+  const certs=s.certs.map(c=>{const d=daysTo(c.exp);return `<div class="cert ${d<0?'b':d<60?'w':''}">${esc(c.n)}: ${d<0?'expired '+fmtD(c.exp):d<60?'expires '+fmtD(c.exp):'to '+fmtD(c.exp)}</div>`}).join('')||'<span class="cert b">None on file</span>';
+  return `<tr><td data-l="Grower"><b>${esc(s.id)}</b><div class="sub" style="margin:0">${esc(s.p)}</div></td><td data-l="Country">${esc(s.c)}<div class="sub" style="margin:0">${esc(s.risk)} risk</div></td><td data-l="QC lots" class="num">${q.n}</td><td data-l="Clean" class="num">${q.clean==null?'–':q.clean.toFixed(0)+'%'}</td><td data-l="Claims" class="num">${q.cp.toFixed(1)}%</td><td data-l="OTIF" class="num">${s.ot}%</td><td data-l="Residues">${s.mf?`<span class="pill pR">${s.mf} of ${s.mt} over MRL</span>`:s.mt?`<span class="pill pA">${s.mt} tests clear</span>`:'<span class="pill pN">No tests</span>'}</td><td data-l="Certificates">${certs}</td><td data-l="Score"><div class="bar"><div><i style="width:${sc.toFixed(0)}%;background:${col[g]}"></i></div><span class="num">${sc.toFixed(0)}</span></div></td><td data-l="Grade"><span class="grade g${g}">${g}</span></td><td data-l=""><button class="lnk" data-ed="${esc(s.id)}">Edit</button></td></tr>`}).join('')+'</tbody>';
+ const cs=rows.filter(r=>grade(r.sc)==='C').map(r=>r.s.id);
+ $('supTitle').textContent=cs.length?`${cs.join(' and ')} ${cs.length===1?'needs':'need'} a corrective action plan`:'All growers at grade B or better';
+}
+$('weights').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;st.w[k]=+e.target.value;$('o-'+k).textContent=e.target.value+'%';save();drawSup();drawOv()});
+function editSup(id){const s=st.suppliers.find(x=>x.id===id);$('supEdit').open=true;$('s-id').value=s?s.id:'';$('s-c').value=s?s.c:'';$('s-p').value=s?s.p:'';$('s-ot').value=s?s.ot:90;$('s-mt').value=s?s.mt:4;$('s-mf').value=s?s.mf:0;$('s-r').value=s?s.risk:'Low';$('s-ce').value=s?s.certs.map(c=>`${c.n} ${c.exp}`).join('\n'):'';$('supEditSum').textContent=s?`Editing ${s.id}`:'Add or edit a grower';if(s)$('supEdit').scrollIntoView({behavior:'smooth',block:'start'})}
+$('supTable').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)editSup(b.dataset.ed)});
+$('s-new').addEventListener('click',()=>editSup(null));
+$('supForm').addEventListener('submit',e=>{e.preventDefault();const id=$('s-id').value.trim();if(!id)return;
+ const certs=$('s-ce').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[\s,;:]+(\d{4}-\d{2}-\d{2})$/);return m?{n:m[1].trim(),exp:m[2]}:null}).filter(Boolean);
+ const rec={id,c:$('s-c').value.trim(),p:$('s-p').value.trim(),ot:+$('s-ot').value||0,mt:+$('s-mt').value||0,mf:+$('s-mf').value||0,risk:$('s-r').value,certs};
+ const i=st.suppliers.findIndex(x=>x.id===id);change('Growers',`${i>=0?'Updated':'Added'} grower ${id}`,()=>{if(i>=0)st.suppliers[i]=rec;else st.suppliers.push(rec)},i>=0)});
+$('s-del').addEventListener('click',()=>{const id=$('s-id').value.trim();const i=st.suppliers.findIndex(x=>x.id===id);if(i<0){toast('Pick a grower to delete');return}change('Growers',`Deleted grower ${id}`,()=>st.suppliers.splice(i,1),true);editSup(null)});
+
+/* ---------- traceability ---------- */
+let trSel=null;
+const lastRecall=()=>st.recalls.length?st.recalls[st.recalls.length-1]:null;
+function bal(r){const v=verdict(r),out=st.disp.filter(x=>x.lot===r.lot).reduce((a,x)=>a+x.bx,0);
+ if(v.k==='R')return {rec:r.bx,out,waste:0,ret:r.bx,stock:0,mism:out>0,txt:out>0?`${out} boxes dispatched from a rejected lot`:`${r.bx} in, ${r.bx} rejected to grower`};
+ const waste=wasteOf(r),stock=r.bx-out-waste;return {rec:r.bx,out,waste,ret:0,stock,mism:stock<0,txt:`${r.bx} in = ${out} dispatched + ${waste} waste + ${stock} in stock`}}
+function drawTrace(){
+ const q=$('trQ').value.trim().toLowerCase();
+ const lots=st.qc.slice().sort((a,b)=>b.d.localeCompare(a.d)).filter(r=>!q||[r.lot,r.po,r.sup,r.p,...st.disp.filter(x=>x.lot===r.lot).map(x=>x.cu)].join(' ').toLowerCase().includes(q));
+ $('trList').innerHTML=lots.length?lots.map(r=>`<li><button data-lot="${esc(r.lot)}" class="${r.lot===trSel?'sel':''}"><b>${esc(r.lot)}</b><br><span class="sub">${esc(r.p)} · ${bal(r).stock} in stock</span></button></li>`).join(''):'<li class="sub" style="padding:10px">No lots match.</li>';
+ const stock=st.qc.reduce((a,r)=>a+Math.max(0,bal(r).stock),0),cus=new Set(st.disp.map(x=>x.cu)).size,lr=lastRecall(),mm=st.qc.filter(r=>bal(r).mism).length;
+ kpis('trKpis',[[st.qc.length,'Lots on file',''],[stock.toLocaleString('en-IE'),'Boxes in stock',''],[cus,'Customers supplied',''],[mm?mm:'All',mm?'Lots that do not reconcile':'Lots reconcile',mm?'r':'g'],[lr?fmtD(lr.d):'None','Last mock recall',lr?'g':'a']]);
+ $('trTitle').textContent=lr?`Mock recall: ${lr.lots} lot${lr.lots===1?'':'s'} traced to ${lr.cus} customer${lr.cus===1?'':'s'} in ${lr.ms<1000?'under a second':(lr.ms/1000).toFixed(1)+' s'}`:'Traceability';
+ const r=st.qc.find(x=>x.lot===trSel);
+ if(!r){$('trLot').innerHTML='<div class="card"><h2>Pick a lot</h2><p class="sub">Select a lot from the list.</p></div>';return}
+ const s=st.suppliers.find(x=>x.id===r.sup),v=verdict(r),b=bal(r),ds=st.disp.filter(x=>x.lot===r.lot),tot=Math.max(1,b.rec);
+ const certBad=s&&s.certs.some(c=>daysTo(c.exp)<0);
+ $('trLot').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(r.lot)}</h2><span class="pill ${b.mism?'pR':'pA'}">${b.mism?'Does not reconcile':'Reconciles'}</span></div>
+ <div class="chain"><div><small>1 Grower</small><b>${esc(r.sup)}</b>${esc(s?.c??'Not on file')}${certBad?'<br><span class="cert b">Certificate expired</span>':''}</div><div><small>2 Shipment</small><b>${esc(r.po)}</b>${esc(r.p)}, ${r.bx} boxes</div><div><small>3 Goods-in</small><b>${fmtD(r.d)}</b><span class="pill ${VT[v.k][1]}">${VT[v.k][0]}</span></div><div><small>4 Stock</small><b>${b.stock} boxes</b>${b.waste} written off${b.ret?`, ${b.ret} rejected`:''}</div><div><small>5 Customers</small><b>${new Set(ds.map(x=>x.cu)).size}</b>${b.out} boxes sent</div></div>
+ <div class="sub" style="margin:0"><b style="color:var(--ink)">Mass balance:</b> ${esc(b.txt)}</div>
+ <div class="mb"><i style="width:${b.out/tot*100}%;background:var(--leaf)"></i><i style="width:${b.waste/tot*100}%;background:var(--red)"></i><i style="width:${b.ret/tot*100}%;background:var(--mut)"></i><i style="width:${Math.max(0,b.stock)/tot*100}%;background:var(--amber)"></i></div>
+ <div class="legend" style="margin:0 0 10px"><span><i style="background:var(--leaf)"></i>Dispatched</span><span><i style="background:var(--red)"></i>Waste</span><span><i style="background:var(--mut)"></i>Rejected</span><span><i style="background:var(--amber)"></i>In stock</span></div>
+ ${certBad&&ds.length?'<div class="note" style="margin:0 0 12px"><b>Check.</b><span>This lot was dispatched while the grower\'s certificate was expired. Record the decision and the customer approval, or hold the stock.</span></div>':''}
+ <div class="scroll"><table class="stack"><thead><tr><th>Dispatched</th><th>Customer</th><th class="num">Boxes</th><th></th></tr></thead><tbody>${ds.length?ds.map(x=>`<tr><td data-l="Dispatched">${fmtD(x.d)}</td><td data-l="Customer">${esc(x.cu)}</td><td data-l="Boxes" class="num">${x.bx}</td><td data-l=""><button class="x" data-dd="${st.disp.indexOf(x)}" aria-label="Delete dispatch">×</button></td></tr>`).join(''):'<tr><td colspan="4" class="sub">Not dispatched yet.</td></tr>'}</tbody></table></div>
+ ${v.k==='R'?'':`<form class="row mt" id="dsForm"><div style="flex:1 1 200px"><label class="f" for="ds-cu">Dispatch to</label><select class="in" id="ds-cu">${st.cust.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div style="flex:0 1 110px"><label class="f" for="ds-bx">Boxes</label><input class="in" id="ds-bx" type="number" min="1" max="${Math.max(0,b.stock)}" value="${Math.min(40,Math.max(0,b.stock))}"></div><button class="btn">Record dispatch</button></form>`}
+ <div class="row mt"><button type="button" class="btn p" data-rc="lot">Run mock recall on this lot</button><button type="button" class="btn" data-rc="grower">Recall all ${esc(r.sup)} ${esc(r.p)}, last 30 days</button></div></div>`;
+}
+function openLot(l){trSel=l;location.hash='trace';$('trRecall').innerHTML='';drawTrace()}
+function runRecall(scope){
+ const t0=performance.now(),r=st.qc.find(x=>x.lot===trSel);if(!r)return;
+ const lots=scope==='lot'?[r]:st.qc.filter(x=>x.sup===r.sup&&x.p===r.p&&inLast(x,30));
+ const ds=st.disp.filter(x=>lots.some(l=>l.lot===x.lot)),by={};
+ ds.forEach(x=>{(by[x.cu]=by[x.cu]||{bx:0,lots:new Set()}).bx+=x.bx;by[x.cu].lots.add(x.lot)});
+ const onsite=lots.reduce((a,l)=>a+Math.max(0,bal(l).stock),0),out=ds.reduce((a,x)=>a+x.bx,0),ok=lots.every(l=>!bal(l).mism),ms=performance.now()-t0;
+ st.recalls.push({d:iso(TODAY),ms,lots:lots.length,cus:Object.keys(by).length});logA('Traceability',`Mock recall on ${lots.map(l=>l.lot).join(', ')}: ${Object.keys(by).length} customers, ${ok?'balance reconciles':'balance does not reconcile'}`);save();
+ const sup=st.suppliers.find(x=>x.id===r.sup);
+ const txt=`MOCK RECALL TEST. THIS IS NOT A REAL RECALL.\n\nProduct: ${r.p}\nGrower: ${r.sup}${sup?' ('+sup.c+')':''}\nLot codes: ${lots.map(l=>l.lot).join(', ')}\n\nPlease confirm within 2 hours how many boxes of these lots you still hold, and where. Hold them aside until we confirm the test is complete.\n\n${Object.entries(by).map(([c,o])=>`${c}: ${o.bx} boxes delivered`).join('\n')||'No deliveries made.'}\nAt our site: ${onsite} boxes, quarantined.\n\nIn a real recall we would also notify the FSAI.`;
+ $('trRecall').innerHTML=`<div class="recall"><h2>Mock recall: ${lots.length} lot${lots.length===1?'':'s'}, ${Object.keys(by).length} customer${Object.keys(by).length===1?'':'s'}</h2><p class="sub">Traced in ${ms<1000?'under a second':(ms/1000).toFixed(1)+' s'} (target: 4 hours). Mass balance ${ok?'reconciles':'does not reconcile'}.</p>
+ <div class="kpis mt"><div class="kpi"><b>${out}</b><span>Boxes at customers</span></div><div class="kpi"><b>${onsite}</b><span>Boxes on site to quarantine</span></div><div class="kpi ${ok?'g':'r'}"><b>${ok?'Yes':'No'}</b><span>Mass balance reconciles</span></div></div>
+ <div class="two"><div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>Lots</th><th class="num">Boxes</th></tr></thead><tbody>${Object.entries(by).map(([c,o])=>`<tr><td data-l="Customer">${esc(c)}</td><td data-l="Lots" style="font-size:13px">${esc([...o.lots].join(', '))}</td><td data-l="Boxes" class="num">${o.bx}</td></tr>`).join('')||'<tr><td colspan="3" class="sub">Not dispatched. All stock on site.</td></tr>'}</tbody></table></div>
+ <div><label class="f" for="rcText">Draft customer notice</label><textarea class="in" id="rcText">${esc(txt)}</textarea><div class="row mt"><button type="button" class="btn p" id="rcCopy">Copy notice</button></div></div></div></div>`;
+ drawTrace();drawOv();$('trRecall').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('trQ').addEventListener('input',drawTrace);
+$('trList').addEventListener('click',e=>{const b=e.target.closest('[data-lot]');if(b){trSel=b.dataset.lot;$('trRecall').innerHTML='';drawTrace()}});
+$('trLot').addEventListener('click',e=>{const rc=e.target.closest('[data-rc]');if(rc){runRecall(rc.dataset.rc);return}const d=e.target.closest('[data-dd]');if(d){const x=st.disp[+d.dataset.dd];change('Traceability',`Deleted dispatch of ${x.bx} boxes of ${x.lot} to ${x.cu}`,()=>st.disp.splice(+d.dataset.dd,1),true)}});
+$('trLot').addEventListener('submit',e=>{e.preventDefault();const r=st.qc.find(x=>x.lot===trSel),n=+$('ds-bx').value||0;if(!r||n<1)return;if(n>bal(r).stock){toast(`Only ${bal(r).stock} boxes in stock`);return}const cu=$('ds-cu').value;change('Traceability',`Dispatched ${n} boxes of ${r.lot} to ${cu}`,()=>st.disp.push({id:newId('d'),lot:r.lot,cu,bx:n,d:iso(TODAY)}))});
+$('trRecall').addEventListener('click',async e=>{if(e.target.id!=='rcCopy')return;try{await navigator.clipboard.writeText($('rcText').value);toast('Notice copied')}catch(err){$('rcText').select();toast('Select the text and copy it')}});
+
+/* ---------- landed cost ---------- */
+const F=[['Product and origin'],['p','Product','sel'],['origin','Origin country','text'],['Purchase'],['fob','FOB per box (USD)',.01],['fx','EUR per 1 USD',.001],['kg','Box weight (kg)',.1],['bpp','Boxes per pallet',1],['Freight'],['mode','Freight mode','mode'],['cont','Reefer container (€)',10],['ppc','Pallets per container',1],['air','Air freight per kg (€)',.01],['Import'],['duty','Customs duty (%)',.1],['clr','Clearance per shipment (€)',1],['insp','Inspection per shipment (€)',1],['pal','Pallets in shipment',1],['Dublin'],['haul','Port to DC per pallet (€)',1],['cs','Ripening/storage per box (€)',.01],['shr','Shrink and waste (%)',.5],['sell','Sell price per box (€)',.01]];
+const PR={
+ 'Mango, Peru, sea':{p:'Mango',origin:'Peru',fob:6.5,fx:.92,kg:4.3,bpp:240,mode:'sea',cont:4400,ppc:20,air:2.6,clr:180,insp:120,pal:20,haul:45,cs:.45,shr:6,sell:12.5},
+ 'Avocado, Peru, sea':{p:'Avocado (Hass)',origin:'Peru',fob:9.2,fx:.92,kg:4.3,bpp:264,mode:'sea',cont:4400,ppc:20,air:2.6,clr:180,insp:120,pal:20,haul:45,cs:.6,shr:5,sell:15},
+ 'Avocado, Kenya, sea':{p:'Avocado (Hass)',origin:'Kenya',fob:8.4,fx:.92,kg:4.3,bpp:264,mode:'sea',cont:5600,ppc:20,air:2.6,clr:180,insp:120,pal:20,haul:45,cs:.6,shr:7,sell:15},
+ 'Lime, Brazil, sea':{p:'Lime (Tahiti)',origin:'Brazil',fob:7.8,fx:.92,kg:4.6,bpp:240,mode:'sea',cont:4600,ppc:20,air:2.6,clr:180,insp:120,pal:20,haul:45,cs:.2,shr:4,sell:13.5},
+ 'Passion fruit, Colombia, air':{p:'Passion fruit',origin:'Colombia',fob:11,fx:.92,kg:2.2,bpp:150,mode:'air',cont:4400,ppc:20,air:2.8,clr:160,insp:90,pal:4,haul:30,cs:.2,shr:8,sell:21}
+};
+function dutyFor(p,o){const h=HS[p];o=(o||'').trim();
+ if(EU.includes(o))return {r:0,t:`${esc(o)} is in the EU single market: no customs duty, clearance or third-country plant health checks.`};
+ if(!h)return {r:null,t:'No rate on file for this product. Enter the TARIC rate.'};
+ if(h[1]===0)return {r:0,t:`CN ${h[0]}: third-country duty is 0%, so no preference is needed.`};
+ if(PREF[o])return {r:0,t:`CN ${h[0]}: standard rate ${h[1]}%. From ${esc(o)}, 0% under the ${esc(PREF[o])}, with valid proof of origin. Without it, ${h[1]}% applies.`};
+ if(MERCOSUR.includes(o))return {r:h[1],t:`CN ${h[0]}: standard rate ${h[1]}%. The EU–Mercosur interim trade agreement has applied provisionally since 1 May 2026 for countries that have ratified it. Check in TARIC whether ${esc(o)} qualifies yet and how far this line has been cut, then update the duty.`};
+ return {r:h[1],t:`CN ${h[0]}: no preference on file for ${esc(o)||'this origin'}, so the standard ${h[1]}% applies. Confirm in TARIC.`};
+}
+let lc=null;
+$('lcFields').innerHTML=F.map(f=>{if(f.length===1)return `<div class="grp">${f[0]}</div>`;const [k,l,t]=f;
+ if(t==='sel')return `<div><label class="f" for="f-p">${l}</label><select class="in" id="f-p" data-k="p">${Object.keys(HS).map(n=>`<option>${esc(n)}</option>`).join('')}</select></div>`;
+ if(t==='text')return `<div><label class="f" for="f-origin">${l}</label><input class="in" id="f-origin" data-k="origin" list="origins" maxlength="30"></div>`;
+ if(t==='mode')return `<div><label class="f" for="f-mode">${l}</label><select class="in" id="f-mode" data-k="mode"><option value="sea">Sea, reefer container</option><option value="air">Air</option></select></div>`;
+ return `<div id="w-${k}"><label class="f" for="f-${k}">${l}</label><input class="in" id="f-${k}" type="number" inputmode="decimal" step="${t}" min="0" data-k="${k}"></div>`}).join('')+`<datalist id="origins">${[...new Set([...Object.keys(PREF),...EU,...MERCOSUR,'India','Thailand','Turkey','USA'])].sort().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+const fill=()=>F.forEach(f=>{if(f.length>1)$('f-'+f[0]).value=lc[f[0]]});
+function modeVis(){const sea=lc.mode==='sea';['cont','ppc'].forEach(k=>$('w-'+k).style.display=sea?'':'none');$('w-air').style.display=sea?'none':''}
+$('presets').innerHTML=Object.keys(PR).map(k=>`<button type="button" data-pr="${esc(k)}">${esc(k)}</button>`).join('');
+function calc(s,shrO){
+ const shr=(shrO??s.shr)/100,eu=EU.includes((s.origin||'').trim());
+ const fobE=s.fob*s.fx,fr=s.mode==='sea'?s.cont/Math.max(1,s.ppc)/Math.max(1,s.bpp):s.air*s.kg;
+ const duty=(fobE+fr)*(s.duty||0)/100,fixed=eu?0:(s.clr+s.insp)/Math.max(1,s.bpp*s.pal),haul=s.haul/Math.max(1,s.bpp);
+ const shipped=fobE+fr+duty+fixed+haul+s.cs,landed=shr<1?shipped/(1-shr):Infinity;
+ return {fobE,fr,duty,fixed,haul,cs:s.cs,shrink:landed-shipped,landed,shipped,margin:s.sell-landed};
+}
+const CC=[['fobE','Fruit (FOB)','var(--leaf)'],['fr','Freight','#3f8f6c'],['duty','Duty','#7bb79a'],['fixed','Clearance','#b3d6c5'],['haul','Haulage','#d6e8df'],['cs','Ripening','#8c7a52'],['shrink','Shrink','var(--red)']];
+function drawLC(){
+ const r=calc(lc),tot=Math.max(lc.sell,r.landed)||1,mp=lc.sell?r.margin/lc.sell*100:0;
+ $('mBox').textContent=eur(r.margin);$('mBox').style.color=r.margin<0?'var(--red)':'';$('mPct').textContent=lc.sell?mp.toFixed(1)+'%':'–';$('mLand').textContent=eur(r.landed);
+ $('lcTitle').textContent=r.margin>=0?`${lc.p} from ${lc.origin||'?'}: ${eur(r.landed)} landed, ${mp.toFixed(0)}% margin`:`${lc.p} from ${lc.origin||'?'} loses ${eur(-r.margin)} a box`;
+ $('sbar').innerHTML=CC.map(([k,l,c])=>`<i style="width:${(Math.max(0,r[k])/tot*100).toFixed(2)}%;background:${c}" title="${l}"></i>`).join('')+(r.margin>0?`<i style="width:${(r.margin/tot*100).toFixed(2)}%;background:var(--amber)" title="Margin"></i>`:'');
+ $('keys').innerHTML=CC.map(([k,l,c])=>`<div><span><i style="background:${c}"></i>${l}</span><span class="num">${eur(r[k])}</span></div>`).join('')+`<div><span><i style="background:var(--amber)"></i>Margin</span><span class="num">${eur(r.margin)}</span></div>`;
+ const d=dutyFor(lc.p,lc.origin);$('dutyNote').innerHTML=`<b>Duty.</b> ${d.t}${d.r!=null&&d.r!==lc.duty?` <button type="button" class="lnk" id="useDuty">Apply ${d.r}%</button>`:''}`;
+ const be=lc.sell>0?(1-r.shipped/lc.sell)*100:0;
+ $('beText').textContent=be>0?`Break-even shrink is ${be.toFixed(1)}%. Each extra point of shrink adds about ${eur(calc(lc,lc.shr+1).landed-r.landed)} to the cost of a box.`:'The selling price is below cost before any shrink.';
+ modeVis();drawSens();
+}
+const sv=$('sens');
+function drawSens(){const w=sv.clientWidth,h=sv.clientHeight;if(!w||!lc)return;
+ const L=40,R=12,T=12,B=26,mx=25,pts=[];for(let x=0;x<=mx;x+=.5){const r=calc(lc,x);pts.push([x,lc.sell?r.margin/lc.sell*100:0])}
+ const lo=Math.floor(Math.min(-10,...pts.map(p=>p[1]))/10)*10,hi=Math.ceil(Math.max(10,...pts.map(p=>p[1]))/10)*10;
+ const X=x=>L+x/mx*(w-L-R),Y=y=>T+(hi-y)/(hi-lo)*(h-T-B);let s='';const ys=(hi-lo)>60?20:10;
+ for(let y=lo;y<=hi;y+=ys)s+=`<line x1="${L}" x2="${w-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)" ${y===0?'stroke-width="2"':''}/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y}%</text>`;
+ for(let x=0;x<=mx;x+=(w<480?10:5))s+=`<text x="${X(x)}" y="${h-6}" text-anchor="middle">${x}%</text>`;
+ s+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--leaf)" stroke-width="2.5"/>`;
+ const cx=Math.min(lc.shr,mx),cy=lc.sell?calc(lc,cx).margin/lc.sell*100:0,rt=X(cx)>w*.6;
+ s+=`<circle cx="${X(cx)}" cy="${Y(cy)}" r="6" fill="var(--amber)" stroke="var(--bg)" stroke-width="2"/><text x="${X(cx)+(rt?-10:10)}" y="${Y(cy)-10}" text-anchor="${rt?'end':'start'}" style="fill:var(--ink)">${lc.shr}% shrink now</text><text x="${w-R}" y="${h-B-6}" text-anchor="end">margin as shrink rises</text>`;
+ sv.innerHTML=s}
+const sro=new ResizeObserver(drawSens);sro.observe(sv);
+function setPre(k){lc={...PR[k]};lc.duty=dutyFor(lc.p,lc.origin).r??0;fill();document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('sel',b.dataset.pr===k));drawLC()}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b)setPre(b.dataset.pr)});
+$('lcForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;lc[k]=['mode','p','origin'].includes(k)?e.target.value:(parseFloat(e.target.value)||0);
+ if(k==='p'||k==='origin'){const d=dutyFor(lc.p,lc.origin);if(d.r!=null){lc.duty=d.r;$('f-duty').value=d.r}}
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('sel'));drawLC()});
+$('lcForm').addEventListener('submit',e=>e.preventDefault());
+$('dutyNote').addEventListener('click',e=>{if(e.target.id!=='useDuty')return;lc.duty=dutyFor(lc.p,lc.origin).r;$('f-duty').value=lc.duty;drawLC()});
+function drawSc(){$('scT').innerHTML=st.sc.length?'<thead><tr><th>Scenario</th><th>Product</th><th>Origin</th><th>Mode</th><th class="num">Duty</th><th class="num">Shrink</th><th class="num">Landed</th><th class="num">Sell</th><th class="num">Margin</th><th></th></tr></thead><tbody>'+st.sc.map((s,i)=>{const r=calc(s);return `<tr><td data-l="Scenario"><button class="lnk" data-ld="${i}">${esc(s.name)}</button></td><td data-l="Product">${esc(s.p)}</td><td data-l="Origin">${esc(s.origin)}</td><td data-l="Mode">${s.mode==='sea'?'Sea':'Air'}</td><td data-l="Duty" class="num">${s.duty}%</td><td data-l="Shrink" class="num">${s.shr}%</td><td data-l="Landed" class="num">${eur(r.landed)}</td><td data-l="Sell" class="num">${eur(s.sell)}</td><td data-l="Margin" class="num" style="font-weight:600;color:${r.margin<0?'var(--red)':'inherit'}">${eur(r.margin)} (${(r.margin/s.sell*100).toFixed(1)}%)</td><td data-l=""><button class="x" data-rm="${i}" aria-label="Delete scenario">×</button></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="sub">No saved scenarios.</td></tr></tbody>'}
+$('scSave').addEventListener('click',()=>{const name=$('scName').value.trim()||`${lc.p}, ${lc.origin}, ${lc.mode}`;$('scName').value='';change('Landed cost',`Saved scenario ${name}`,()=>st.sc.push({...lc,name}))});
+$('scT').addEventListener('click',e=>{const l=e.target.closest('[data-ld]');if(l){lc={...st.sc[+l.dataset.ld]};delete lc.name;fill();document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('sel'));drawLC();window.scrollTo({top:0,behavior:'smooth'});return}const r=e.target.closest('[data-rm]');if(r){const x=st.sc[+r.dataset.rm];change('Landed cost',`Deleted scenario ${x.name}`,()=>st.sc.splice(+r.dataset.rm,1),true)}});
+
+/* ---------- rules ---------- */
+const RF=[['tol','Class I tolerance (%)'],['dec','Class I decay limit (%)'],['rOc','Reject: out of class (%)'],['rDec','Reject: decay (%)'],['tdev','Temp. flag (± °C)'],['mat','Reject: maturity (% of min)'],['notify','Claim notice (hours)']];
+function drawRules(){
+ $('ruleF').innerHTML=RF.map(([k,l])=>`<div><label class="f" for="r-${k}">${l}</label><input class="in" type="number" step="0.5" min="0" id="r-${k}" data-r="${k}" value="${st.rules[k]}"></div>`).join('');
+ $('specT').innerHTML='<thead><tr><th>Product</th><th>CN code</th><th class="num">Duty, third country</th><th class="num">Carriage min °C</th><th class="num">Carriage max °C</th><th>Maturity measure</th><th class="num">Minimum</th><th>Source</th></tr></thead><tbody>'+st.products.map((p,i)=>`<tr><td>${esc(p.n)}</td><td class="num" style="text-align:left">${esc(HS[p.n]?.[0]??'–')}</td><td class="num">${HS[p.n]?HS[p.n][1]+'%':'–'}</td>${['tmin','tmax'].map(k=>`<td class="num"><input type="number" step="0.5" data-sp="${i}" data-k="${k}" value="${p.spec[k]}" aria-label="${esc(p.n)} ${k}"></td>`).join('')}<td>${esc(p.spec.ml||'Not measured')}</td><td class="num">${p.spec.ml?`<input type="number" step="0.5" data-sp="${i}" data-k="mmin" value="${p.spec.mmin}" aria-label="${esc(p.n)} maturity minimum">`:'–'}</td><td>${p.spec.src?`<span class="pill ${p.spec.src==='UNECE'?'pA':'pN'}">${esc(p.spec.src)}</span>`:''}</td></tr>`).join('')+'</tbody>';
+}
+$('ruleF').addEventListener('change',e=>{const k=e.target.dataset.r;if(!k)return;const nv=Math.max(0,+e.target.value||0),ov=st.rules[k],lab=RF.find(x=>x[0]===k)[1];if(nv===ov)return;change('Rules',`${lab}: ${ov} → ${nv}`,()=>{st.rules[k]=nv},true)});
+$('specT').addEventListener('change',e=>{const i=e.target.dataset.sp;if(i==null)return;const p=st.products[+i],k=e.target.dataset.k,nv=+e.target.value||0,ov=p.spec[k];if(nv===ov)return;change('Rules',`${p.n} spec ${({tmin:'carriage min °C',tmax:'carriage max °C',mmin:'maturity minimum'})[k]}: ${ov} → ${nv}`,()=>{p.spec[k]=nv},true)});
+
+/* ---------- overview cards ---------- */
+const ICO={doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',up:'<path d="M12 16V5M7.5 9.5L12 5l4.5 4.5"/><path d="M5 15v4h14v-4"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
+const icon=k=>`<div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></div>`;
+const RC={A:'#2f7d4f',C:'#8cc59e',R:'#c5cad6'};
+const CC2=['#0f5a3d','var(--mango)','#5fb58a','var(--vio)','#9aa9a0','var(--red)'];
+function donut(parts,big,small){const tot=parts.reduce((a,p)=>a+p.v,0)||1,R=50,C=2*Math.PI*R;let off=0;
+ const segs=parts.filter(p=>p.v>0).map(p=>{const len=p.v/tot*C,gap=parts.filter(q=>q.v>0).length>1?2:0;const el=`<circle cx="64" cy="64" r="${R}" fill="none" stroke="${p.c}" stroke-width="13" stroke-dasharray="${Math.max(0,len-gap)} ${C}" stroke-dashoffset="${-off}" />`;off+=len;return el}).join('');
+ return `<svg viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="${esc(big)} ${esc(small)}"><g transform="rotate(-90 64 64)"><circle cx="64" cy="64" r="${R}" fill="none" stroke="var(--soft)" stroke-width="13"/>${segs}</g><text x="64" y="64" text-anchor="middle" style="font:700 22px Inter,sans-serif;fill:var(--ink);stroke:none">${esc(big)}</text><text x="64" y="82" text-anchor="middle" style="font:12px Inter,sans-serif;fill:var(--mut);stroke:none">${esc(small)}</text></svg>`}
+const cc=c=>esc((c||'').replace(/[^A-Za-z ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||(c||'').slice(0,2).toUpperCase());
+const CO={Peru:'PE',Brazil:'BR',Colombia:'CO',Kenya:'KE','Costa Rica':'CR',Madagascar:'MG',Spain:'ES',Vietnam:'VN'};
+const code=c=>CO[c]?CO[c]:cc(c);
+function drawBento(){
+ const in30=st.qc.filter(r=>inLast(r,30)),in14=st.qc.filter(r=>inLast(r,14)),prev14=st.qc.filter(r=>!inLast(r,14)&&inLast(r,28));
+ // certificates
+ const certRows=st.suppliers.map(s=>{const w=s.certs.length?Math.min(...s.certs.map(c=>daysTo(c.exp))):-1;return {s,w}}).sort((a,b)=>a.w-b.w);
+ const okN=certRows.filter(r=>r.w>=60).length;
+ $('oc-cert').innerHTML=`<div class="hd"><div><h2>Grower certificates</h2><p class="sub">Earliest expiry per grower</p></div>${icon('shield')}</div><div class="mt">${certRows.slice(0,5).map(({s,w})=>`<div class="li"><span class="n"><span class="cc">${code(s.c)}</span>${esc(s.id)}</span><span class="m">${esc(s.p.split(',')[0])}</span><span class="pill ${w<0?'pR':w<60?'pC':'pA'}">${w<0?'Expired':w<60?'Due':'Valid'}</span></div>`).join('')}</div><a class="more" href="#suppliers">View all ${st.suppliers.length} growers (${okN} fully valid) →</a>`;
+ // received
+ const bx=a=>a.reduce((t,r)=>t+r.bx,0),b14=bx(in14),bp=bx(prev14),d=bp?(b14-bp)/bp*100:0;
+ const byP={};in30.forEach(r=>byP[r.p]=(byP[r.p]||0)+r.bx);const topP=Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ $('oc-recv').innerHTML=`<div class="hd"><div><h2>Boxes received</h2><p class="sub">Last 14 days, all growers</p></div>${icon('doc')}</div><div class="bn">${b14.toLocaleString('en-IE')}</div><div class="dl ${d>=0?'up':'dn'}">${d>=0?'↑':'↓'} ${Math.abs(d).toFixed(0)}% <span>vs previous 14 days</span></div><div class="split">${topP.map(([p,n])=>`<div><small>${esc(p.replace(/ \\(.*\\)| MD2/g,''))}</small><b>${n.toLocaleString('en-IE')}</b></div>`).join('')}</div><a class="more" href="#qc">View all lots →</a>`;
+ // claims queue
+ const open=in30.map(r=>({r,v:verdict(r)})).filter(x=>x.v.k!=='A').sort((a,b)=>b.v.claim-a.v.claim);const ov=open.reduce((t,x)=>t+x.v.claim,0);
+ $('oc-claims').innerHTML=`<div class="hd"><div><h2>Claims queue</h2><p class="sub">Lots outside spec, last 30 days</p></div>${icon('up')}</div><div class="bn">${open.length}</div><div class="dl" style="color:var(--amber)">${eur0(ov)} <span>to recover from growers</span></div><div class="mt">${open.slice(0,3).map(({r,v})=>`<div class="li"><span class="n">${esc(r.p)} · ${esc(r.sup)}</span><span class="m">${v.claim?eur0(v.claim):'To agree'}</span><span class="pill ${VT[v.k][1]}">${VT[v.k][0]}</span></div>`).join('')||'<p class="sub">No open claims.</p>'}</div><a class="more" href="#qc">View claims →</a>`;
+ // qc donut
+ const cnt={A:0,C:0,R:0};in30.forEach(r=>cnt[verdict(r).k]++);const pc=in30.length?Math.round(cnt.A/in30.length*100):0;
+ $('oc-qc').innerHTML=`<div class="hd"><div><h2>Arrival QC</h2><p class="sub">Inspections, last 30 days</p></div></div><div class="dn2"><div class="lg"><div><i style="background:var(--ok)"></i>Accepted<span></span><em>${cnt.A}</em></div><div><i style="background:var(--amber)"></i>Claim<span></span><em>${cnt.C}</em></div><div><i style="background:var(--red)"></i>Rejected<span></span><em>${cnt.R}</em></div><div class="tot"><i></i>Total<span></span><em>${in30.length}</em></div></div>${donut([{v:cnt.A,c:'var(--ok)'},{v:cnt.C,c:'var(--amber)'},{v:cnt.R,c:'var(--red)'}],pc+'%','clean')}</div><a class="more" href="#qc">View QC details →</a>`;
+ // stock progress
+ let rec=0,out=0,waste=0,stock=0;in30.forEach(r=>{const b=bal(r);if(b.ret)return;rec+=b.rec;out+=b.out;waste+=b.waste;stock+=Math.max(0,b.stock)});const pd=rec?out/rec*100:0;
+ $('oc-stock').innerHTML=`<div class="hd"><div><h2>Stock flow</h2><p class="sub">Accepted lots, last 30 days</p></div></div><div class="bn">${pd.toFixed(0)}%</div><div class="sub">of ${rec.toLocaleString('en-IE')} boxes dispatched to customers</div><div class="pbar"><i style="width:${pd.toFixed(1)}%"></i></div><div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr));border:0;padding:0;margin:0"><div><small>Dispatched</small><b>${out.toLocaleString('en-IE')}</b></div><div><small>In stock</small><b>${stock.toLocaleString('en-IE')}</b></div><div><small>Waste</small><b>${waste.toLocaleString('en-IE')}</b></div></div><a class="more" href="#trace">View traceability →</a>`;
+ // origin mix
+ const byC={};in30.forEach(r=>{const c=st.suppliers.find(s=>s.id===r.sup)?.c||'Other';byC[c]=(byC[c]||0)+r.bx});let oc=Object.entries(byC).sort((a,b)=>b[1]-a[1]);if(oc.length>5){const rest=oc.slice(4).reduce((t,x)=>t+x[1],0);oc=oc.slice(0,4).concat([['Other',rest]])}
+ const ot=oc.reduce((t,x)=>t+x[1],0)||1;
+ $('oc-origin').innerHTML=`<div class="hd"><div><h2>Supply by origin</h2><p class="sub">Boxes received, last 30 days</p></div></div><div class="dn2"><div class="lg">${oc.map(([c,n],i)=>`<div><i style="background:${CC2[i]}"></i>${esc(c)}<span>${Math.round(n/ot*100)}%</span><em>${n.toLocaleString('en-IE')}</em></div>`).join('')}</div>${donut(oc.map(([c,n],i)=>({v:n,c:CC2[i]})),(ot>=1000?(ot/1000).toFixed(1)+'k':String(ot)),'boxes')}</div><a class="more" href="#continuity">View supply calendar →</a>`;
+ // recent
+ const rec5=st.qc.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).slice(0,5);
+ $('oc-recent').innerHTML=`<div class="hd"><div><h2>Recently received lots</h2></div></div><div class="scroll mt"><table class="stack"><thead><tr><th>Lot</th><th>Grower</th><th>Product</th><th class="num">Boxes</th><th class="num">Value</th><th>Received</th><th>Status</th></tr></thead><tbody>${rec5.map(r=>{const s=st.suppliers.find(x=>x.id===r.sup),v=verdict(r);return `<tr><td data-l="Lot" style="white-space:nowrap"><button class="lnk" data-tr="${esc(r.lot)}" style="font-size:13px">${esc(r.lot)}</button></td><td data-l="Grower"><span class="cc">${code(s?.c)}</span>${esc(r.sup)}</td><td data-l="Product">${esc(r.p)}</td><td data-l="Boxes" class="num">${r.bx}</td><td data-l="Value" class="num">${eur0(r.bx*r.v)}</td><td data-l="Received" class="num" style="text-align:left">${fmtD(r.d)}</td><td data-l="Status"><span class="pill ${VT[v.k][1]}">${v.k==='A'?'Accepted':VT[v.k][0]}</span></td></tr>`}).join('')}</tbody></table></div><a class="more" href="#qc">View all received lots →</a>`;
+}
+$('oc-recent').addEventListener('click',e=>{const t=e.target.closest('[data-tr]');if(t)openLot(t.dataset.tr)});
+
+/* ---------- overview ---------- */
+function drawOv(){
+ const c=contStats(),ca=certAlerts(),last=st.qc.filter(r=>inLast(r,30));let cv=0,cl=0;last.forEach(r=>{const v=verdict(r);cv+=v.claim;if(v.k==='A')cl++});
+ const gc=st.suppliers.map(s=>({s,...score(s)})).filter(r=>grade(r.sc)==='C'),exp=ca.filter(a=>a.d<0),lr=lastRecall(),mrl=st.suppliers.filter(s=>s.mf>0);
+ ((x)=>x)([[c.g3.length,'Supply gaps, next 3 months',c.g3.length?'r':'g','#continuity'],[last.length?Math.round(cl/last.length*100)+'%':'–','Lots accepted clean, 30 days','','#qc'],[eur0(cv),'Claims to raise, 30 days',cv?'a':'g','#qc'],[exp.length,'Certificates expired',exp.length?'r':'g','#suppliers'],[gc.length,'Growers at grade C',gc.length?'r':'g','#suppliers'],[lr?fmtD(lr.d):'None','Last mock recall',lr?'g':'a','#trace']]);
+ const A=[];
+ exp.forEach(a=>A.push([0,`${a.s.id} (${a.s.c}): ${a.c.n} expired on ${fmtD(a.c.exp)}. Hold new orders until renewed.`,'#suppliers']));
+ mrl.forEach(s=>A.push([0,`${s.id}: ${s.mf} residue test${s.mf===1?'':'s'} over the EU MRL in the last 12 months. Request spray records and corrective action.`,'#suppliers']));
+ st.qc.filter(r=>bal(r).mism).forEach(r=>A.push([0,`${r.lot}: quantities do not reconcile (${bal(r).txt}).`,'#trace']));
+ const gm={};c.g3.forEach(([p,m])=>(gm[p]=gm[p]||[]).push(m));Object.entries(gm).forEach(([p,ms])=>A.push([0,`${p}: no origin in ${ms.join(', ')}. Source cover or notify customers.`,'#continuity']));
+ st.qc.filter(r=>inLast(r,14)&&verdict(r).k==='R').forEach(r=>A.push([0,`${r.lot} (${r.p}) rejected: ${verdict(r).why[0]}. Send report, photos and logger data to ${r.sup}.`,'#qc']));
+ const cs={};last.forEach(r=>{const v=verdict(r);if(v.k==='C')cs[r.sup]=(cs[r.sup]||0)+v.claim});Object.entries(cs).forEach(([s,v])=>A.push([1,`Raise ${eur0(v)} in quality claims with ${s} for the last 30 days.`,'#qc']));
+ gc.forEach(r=>A.push([1,`${r.s.id} is at grade C (score ${r.sc.toFixed(0)}). Corrective action plan required.`,'#suppliers']));
+ ca.filter(a=>a.d>=0).forEach(a=>A.push([1,`${a.s.id}: ${a.c.n} expires ${fmtD(a.c.exp)}. Request renewal date.`,'#suppliers']));
+ if(!lr||daysTo(lr.d)<-330)A.push([1,lr?`Last mock recall was ${fmtD(lr.d)}. Annual traceability test due.`:'No mock recall on record. Annual test required (BRCGS 3.9).','#trace']);
+ st.sc.filter(s=>calc(s).margin<0).forEach(s=>A.push([1,`Scenario "${s.name}" has a negative margin.`,'#landed']));
+ st.products.forEach(p=>{const one=cov(p).slice(0,3).filter(x=>x===1).length;if(one)A.push([2,`${p.n} single origin for ${one} of the next 3 months.`,'#continuity'])});
+ A.sort((a,b)=>a[0]-b[0]);
+ const lab=[['High','pR'],['Medium','pC'],['Watch','pN']];
+ const nic=[['var(--redbg)','var(--red)'],['var(--mangobg)','var(--amber)'],['var(--leafbg)','var(--leaf)']];
+ $('ovActs').innerHTML=A.length?`<div class="scroll"><table class="stack"><thead><tr><th>Priority</th><th>Action</th><th></th></tr></thead><tbody>${A.map(([s,t,h])=>`<tr><td data-l="Priority"><span class="pill ${lab[s][1]}">${lab[s][0]}</span></td><td data-l="Action">${esc(t)}</td><td data-l=""><a class="lnk" href="${h}">Open</a></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Nothing needs action this week.</p>';
+ drawBento();
+ const hi=A.filter(a=>a[0]===0).length;$('bell').textContent=hi;$('bell').hidden=!hi;$('ovTitle').textContent=hi?`${hi} high-priority action${hi===1?'':'s'} this week`:'Nothing high-priority this week';
+ const badge=(id,n,cls)=>{const e=$('b-'+id);e.textContent=n||'';e.className=n?cls:''};
+ badge('overview',hi,'r');badge('qc',st.qc.filter(r=>inLast(r,14)&&verdict(r).k!=='A').length,'a');badge('suppliers',exp.length+mrl.length,'r');badge('continuity',c.g3.length,'r');badge('trace',(!lr?1:0)+st.qc.filter(r=>bal(r).mism).length,'a');badge('landed',st.sc.filter(s=>calc(s).margin<0).length,'r');
+}
+
+/* ---------- copy for Excel, data ---------- */
+const tsv=rows=>rows.map(r=>r.map(c=>String(c??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+$('toastU').addEventListener('click',()=>{if(!undoSnap)return;const keep=st.log;st=JSON.parse(undoSnap);st.log=keep;logA('Data',`Undid: ${keep[0]?.a??'last change'}`);save();drawAll();toast('Change undone')});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;let rows=[];
+ if(b.dataset.copy==='qc')rows=[['Arrived','Lot','PO','Grower','Product','Boxes','Value per box €','Pulp °C','Logger','Maturity','Out of class %','Decay %','Verdict','Claim €','Reasons']].concat(st.qc.map(r=>{const v=verdict(r);return [r.d,r.lot,r.po,r.sup,r.p,r.bx,r.v,r.t,r.lg,r.m,r.oc,r.dc,VT[v.k][0],v.claim.toFixed(2),v.why.join('; ')]}));
+ if(b.dataset.copy==='sup')rows=[['Grower','Country','Products','QC lots','Clean %','Claims %','OTIF %','Residue tests','Over MRL','Risk','Score','Grade','Certificates']].concat(st.suppliers.map(s=>{const x=score(s);return [s.id,s.c,s.p,x.q.n,x.q.clean==null?'':x.q.clean.toFixed(0),x.q.cp.toFixed(1),s.ot,s.mt,s.mf,s.risk,x.sc.toFixed(0),grade(x.sc),s.certs.map(c=>`${c.n} ${c.exp}`).join('; ')]}));
+ if(b.dataset.copy==='log')rows=[['When','Who','Area','Action']].concat(st.log.map(x=>[x.t,x.u,x.area,x.a]));
+ if(b.dataset.copy==='sc')rows=[['Scenario','Product','Origin','Mode','FOB USD','Duty %','Shrink %','Landed €','Sell €','Margin €']].concat(st.sc.map(s=>{const r=calc(s);return [s.name,s.p,s.origin,s.mode,s.fob,s.duty,s.shr,r.landed.toFixed(2),s.sell,r.margin.toFixed(2)]}));
+ try{await navigator.clipboard.writeText(tsv(rows));toast(`Copied ${rows.length-1} rows. Paste into Excel.`)}catch(err){toast('The browser blocked copying')}});
+$('ioCopy').addEventListener('click',async()=>{const t=JSON.stringify(st);$('io').value=t;try{await navigator.clipboard.writeText(t);toast('Data copied')}catch(e){$('io').select();toast('Select the text and copy it')}});
+$('ioLoad').addEventListener('click',()=>{try{const d=JSON.parse($('io').value);if(d.v!==5||!Array.isArray(d.products))throw 0;st=d;logA('Data','Loaded data from backup');save();sel=0;trSel=null;drawAll();toast('Data loaded')}catch(e){toast('That text is not valid desk data')}});
+$('ioReset').addEventListener('click',()=>{const b=$('ioReset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Click again to reset';setTimeout(()=>{b.dataset.c='';b.textContent='Reset to sample data'},3000);return}st=seed();seedDispatch();seedLog();logA('Data','Reset to sample data');save();trSel=st.qc.find(r=>r.sup==='KE-04')?.lot??null;b.dataset.c='';b.textContent='Reset to sample data';drawAll();toast('Sample data restored')});
+
+/* ---------- routing ---------- */
+const who=x=>x.uid?(LIVE.names[x.uid]||(x.uid===LIVE.uid?'You':'Team member')):(x.u||'Team member');
+function drawAudit(){const q=$('auQ').value.trim().toLowerCase(),a=$('auA').value;const rows=st.log.filter(x=>(!a||x.area===a)&&(!q||(x.a+' '+who(x)).toLowerCase().includes(q)));
+ if(LIVE.user){const miss=[...new Set(st.log.map(x=>x.uid).filter(id=>id&&!(id in LIVE.names)))];if(miss.length)LIVE.user.profiles(miss).then(ps=>{miss.forEach(id=>{const p=ps[id];LIVE.names[id]=(p&&p.name)||(id===LIVE.uid?'You':'Team member')});drawAudit()})}
+ $('auTitle').textContent=`${st.log.length} recorded actions`;
+ $('auT').innerHTML='<thead><tr><th>When</th><th>Who</th><th>Area</th><th>Action</th></tr></thead><tbody>'+(rows.slice(0,200).map(x=>`<tr><td data-l="When" class="num" style="text-align:left">${esc(fmtD(x.t.slice(0,10)))} ${esc(x.t.slice(11))}</td><td data-l="Who">${esc(who(x))}</td><td data-l="Area"><span class="pill pN">${esc(x.area)}</span></td><td data-l="Action">${x.ref?`<button class="lnk" data-tr="${esc(x.ref)}">${esc(x.a)}</button>`:esc(x.a)}</td></tr>`).join('')||'<tr><td colspan="4" class="sub">Nothing matches.</td></tr>')+'</tbody>';
+ $('auN').textContent=rows.length>200?`Showing the latest 200 of ${rows.length}.`:`${rows.length} shown.`}
+$('auQ').addEventListener('input',drawAudit);$('auA').addEventListener('change',drawAudit);
+$('auT').addEventListener('click',e=>{const t=e.target.closest('[data-tr]');if(t&&st.qc.some(r=>r.lot===t.dataset.tr))openLot(t.dataset.tr)});
+/* ---------- live data ---------- */
+const CFG=['v','products','suppliers','rules','w','cust','recalls','sc'];
+const canon=o=>Array.isArray(o)?'['+o.map(canon).join(',')+']':(o&&typeof o==='object')?'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}':JSON.stringify(o===undefined?null:o);
+const cfgOf=x=>{const o={};CFG.forEach(k=>o[k]=x[k]);return o};
+function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+const LTIP={live:'Connected to the shared database. Changes save for everyone with access.',ro:'Live data. Your account can view but not change it, so your edits stay on this device.',local:'Sample data stored in this browser.',wait:'Connecting to live data'};
+function setLive(mode,txt){LIVE.mode=mode;const e=$('live');e.className='ls '+mode;e.querySelector('b').textContent=txt;e.title=LTIP[mode]||''}
+let wq=Promise.resolve();
+function wjob(path,data){wq=wq.then(async()=>{const ref=LIVE.db.doc(path);for(let t=0;;t++){try{if(data===null)await ref.delete();else await ref.set(data);return}catch(e){if(e&&e.code==='unavailable'&&t<1){await new Promise(r=>setTimeout(r,400+Math.random()*600));continue}throw e}}}).catch(e=>{const c=e&&e.code;if(c==='invalid_argument'||c==='not_granted'||c==='revoked'||c==='capability_disabled'){toRO()}else if(c==='quota_exceeded'){toast('Live storage is full. Delete old records to save new ones.')}else{toast('Could not save to live data. Check your connection.')}})}
+function toRO(){if(LIVE.mode==='ro')return;LIVE.dirty=true;setLive('ro','View only');toast('You can view live data but not change it. Your edits stay on this device.')}
+function pushLive(){if(LIVE.mode!=='live'||!LIVE.db)return;
+ const cq={};st.qc.forEach(r=>cq['q'+r.id]=canon(r));
+ for(const k in cq)if(LIVE.base.qc[k]!==cq[k])wjob('qc/'+k,JSON.parse(cq[k]));
+ for(const k in LIVE.base.qc)if(!(k in cq))wjob('qc/'+k,null);
+ LIVE.base.qc=cq;
+ const cd={};st.disp.forEach(x=>{if(!x.id)x.id=newId('d');cd[x.id]=canon(x)});
+ for(const k in cd)if(LIVE.base.disp[k]!==cd[k])wjob('disp/'+k,JSON.parse(cd[k]));
+ for(const k in LIVE.base.disp)if(!(k in cd))wjob('disp/'+k,null);
+ LIVE.base.disp=cd;
+ const c=canon(cfgOf(st));if(c!==LIVE.base.cfg){wjob('desk/config',JSON.parse(c));LIVE.base.cfg=c}
+ const l=canon(st.log.slice(0,400));if(l!==LIVE.base.log){wjob('desk/log',{items:JSON.parse(l)});LIVE.base.log=l}
+}
+let drawPending=false;const drawSoon=()=>{if(drawPending)return;drawPending=true;requestAnimationFrame(()=>{drawPending=false;drawAll()})};
+function liveNote(html){const n=$('liveNote');if(!html){n.hidden=true;n.innerHTML='';return}n.hidden=false;n.innerHTML=html}
+async function goLive(){
+ if(!window.claude||typeof window.claude.use!=='function')return;
+ let db=null,user=null;try{db=await window.claude.use('db')}catch(e){db=null}if(!db)return;
+ try{user=await window.claude.use('user')}catch(e){user=null}
+ LIVE.db=db;LIVE.user=user;
+ try{LIVE.uid=user?await user.id():null;LIVE.canW=user?await user.can('data.write'):null}catch(e){}
+ setLive('wait','Connecting');
+ const got={cfg:0,log:0,qc:0,disp:0};let cfgD=null,logD=null,qcD=[],dD=[],dead=false;
+ const tm=setTimeout(()=>{if(!Object.values(got).every(Boolean)&&!dead)toast('Live data is slow to load. Showing sample data until it arrives.')},10000);
+ const apply=()=>{if(dead||!Object.values(got).every(Boolean))return;clearTimeout(tm);
+  if(LIVE.mode==='ro'&&LIVE.dirty)return;
+  if(!cfgD){setLive(LIVE.canW===false?'ro':'live',LIVE.canW===false?'View only':'Live');LIVE.base={qc:{},disp:{},cfg:'',log:''};
+   liveNote(LIVE.canW===false?'<b>No live data yet.</b><span>The desk owner has not loaded any records.</span>':'<b>The live database is empty.</b><span>Load the sample records to start, or begin logging real inspections.</span><button type="button" class="btn p" id="liveSeed" style="margin-left:auto">Load sample records</button>');return}
+  liveNote('');
+  const ns={...st};CFG.forEach(k=>{if(cfgD[k]!==undefined)ns[k]=JSON.parse(JSON.stringify(cfgD[k]))});
+  ns.qc=qcD.map(x=>({...x})).sort((a,b)=>(a.id||0)-(b.id||0));ns.disp=dD.map(x=>({...x}));ns.log=Array.isArray(logD&&logD.items)?logD.items.map(x=>({...x})):[];
+  ns.rules=ns.rules||st.rules;ns.w=ns.w||st.w;ns.sc=ns.sc||[];ns.recalls=ns.recalls||[];ns.cust=ns.cust||st.cust;
+  st=ns;
+  LIVE.base={qc:Object.fromEntries(st.qc.map(r=>['q'+r.id,canon(r)])),disp:Object.fromEntries(st.disp.map(x=>[x.id,canon(x)])),cfg:canon(cfgOf(st)),log:canon(st.log.slice(0,400))};
+  if(LIVE.mode==='wait')setLive(LIVE.canW===false?'ro':'live',LIVE.canW===false?'View only':'Live');
+  if(!st.qc.some(r=>r.lot===trSel))trSel=st.qc[0]?.lot??null;if(sel>=st.products.length)sel=0;
+  drawSoon()};
+ const err=e=>{if(dead)return;dead=true;clearTimeout(tm);if(LIVE.mode!=='ro'){LIVE.db=null;setLive('local','Sample')}toast('Live data is unavailable. Working on this device.')};
+ try{
+  db.doc('desk/config').onSnapshot(s=>{cfgD=s.exists?s.data():null;got.cfg=1;apply()},err);
+  db.doc('desk/log').onSnapshot(s=>{logD=s.exists?s.data():null;got.log=1;apply()},err);
+  db.collection('qc').onSnapshot(s=>{qcD=s.docs.map(d=>d.data());got.qc=1;apply()},err);
+  db.collection('disp').onSnapshot(s=>{dD=s.docs.map(d=>({...d.data(),id:d.id}));got.disp=1;apply()},err);
+ }catch(e){err(e)}
+}
+$('liveNote').addEventListener('click',e=>{if(e.target.id!=='liveSeed')return;st=seed();seedDispatch();seedLog();logA('Data','Loaded sample records into live data');liveNote('');pushLive();trSel=st.qc[0]?.lot??null;drawAll();toast('Sample records saved to live data')});
+function drawAll(){fillSelects();drawCont();drawQC();drawSup();drawTrace();drawSc();drawRules();drawAudit();drawOv();liveQC()}
+const views=['overview','qc','suppliers','continuity','trace','landed','audit','rules'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overview';views.forEach(n=>$('v-'+n).classList.toggle('on',n===v));document.querySelectorAll('#nav a,.rail a:not(.mark)').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.setAttribute('aria-current',on?'page':'false');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});if(v==='landed')drawSens();window.scrollTo(0,0)}
+document.querySelectorAll('#nav a').forEach(a=>{const t=a.querySelector('span');if(t)a.title=t.textContent});
+window.addEventListener('hashchange',route);
+if(fresh){seedDispatch();seedLog();save()}
+trSel=(st.qc.find(r=>r.sup==='KE-04'&&r.p==='Avocado (Hass)')||st.qc[0])?.lot??null;
+$('q-d').value=iso(TODAY);
+fillSelects();specDefaults();setPre(Object.keys(PR)[0]);drawAll();route();
+goLive();
+}
+</script>
+</body>
+</html>
